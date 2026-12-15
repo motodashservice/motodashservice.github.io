@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moto Dash Service — Compteur GPS et carnet d'entretien moto</title>
+<meta name="description" content="Moto Dash Service : compteur GPS à vitesse réelle, limitation de vitesse, zones de danger, entretien, essence, stations, alerte pluie et Manuel IA, dupliqués sur l'écran TFT de la moto.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#04122b,#0b2a4a 55%,#123a66);color:#eef5ff;min-height:100vh}
+main{max-width:880px;margin:0 auto;padding:28px 18px 56px}
+.hero{text-align:center;padding:18px 0 8px}.hero img{width:min(300px,72vw);height:auto;border-radius:28px;box-shadow:0 14px 44px rgba(0,0,0,.45)}
+h1{font-size:clamp(2rem,6vw,3.2rem);margin:20px 0 8px;letter-spacing:.02em}
+.tagline{font-size:clamp(1.05rem,3.4vw,1.35rem);color:#bcd7ff;margin:0 auto 8px;max-width:680px;line-height:1.5}
+.price{display:inline-block;margin:14px 0 4px;padding:10px 18px;border:1px solid #5b9bd5;border-radius:999px;background:rgba(11,42,74,.75);font-weight:700}
+.price strong{color:#ffb14e}
+section{background:rgba(7,30,58,.82);border:1px solid #2c5f96;border-radius:22px;padding:22px;margin:22px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h2{margin:0 0 14px;color:#ffb14e;font-size:1.45rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:rgba(255,255,255,.055);border:1px solid rgba(91,155,213,.45);border-radius:16px;padding:16px;line-height:1.5}
+.card h3{margin:0 0 6px;font-size:1.05rem;color:#fff}.card p{margin:0;color:#cfe2ff}
+.links{display:flex;flex-wrap:wrap;gap:12px}
+a.btn{display:inline-block;padding:13px 20px;border-radius:999px;background:#ff7a00;color:#fff;text-decoration:none;font-weight:800}
+a.btn.secondary{background:transparent;border:1px solid #5b9bd5;color:#dcecff}
+p{line-height:1.65;color:#dcecff}
+footer{text-align:center;color:#9dbfe8;font-size:.92rem;padding-top:8px}
+footer a{color:#bcd7ff}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="logo.png" alt="Logo Moto Dash Service">
+    <h1>Moto Dash Service</h1>
+    <p class="tagline">Le compteur GPS et carnet d'entretien de votre moto, dupliqués sur l'écran TFT d'origine.</p>
+    <div class="price">Version gratuite &nbsp;•&nbsp; <strong>Pro 4,99&nbsp;€ une seule fois</strong>, sans abonnement</div>
+  </div>
+
+  <section>
+    <h2>Pourquoi Moto Dash Service&nbsp;?</h2>
+    <p>Le compteur d'origine n'affiche pas la vitesse réelle. Moto Dash Service affiche la vitesse GPS, la vitesse réelle, avec toutes les informations utiles au motard, lisibles d'un coup d'œil sur l'écran TFT de la moto — ou directement sur le téléphone.</p>
+  </section>
+
+  <section>
+    <h2>Les fonctions</h2>
+    <div class="grid">
+      <div class="card"><h3>🏍️ Compteur GPS</h3><p>Vitesse réelle par GPS, distance, temps de roulage, moyenne, vitesse maximum, heure et altitude. Le trajet est conservé même si l'application se ferme.</p></div>
+      <div class="card"><h3>🚦 Limitation de vitesse</h3><p>La limitation de la route affichée en permanence ; la vitesse passe en rouge à partir de 5&nbsp;km/h au-dessus.</p></div>
+      <div class="card"><h3>⚠️ Zones de danger</h3><p>Un bandeau de vigilance dans les zones de danger, sans jamais indiquer l'emplacement exact d'un radar.</p></div>
+      <div class="card"><h3>🔧 Entretien et factures</h3><p>Révision, chaîne, pneus : témoins d'alerte à l'avance, historique d'entretien et factures importées ou photographiées, gardées sur le téléphone.</p></div>
+      <div class="card"><h3>⛽ Essence</h3><p>Jauge et kilomètres restants estimés, consommation mesurée entre deux pleins, alerte réserve avec la station la plus proche.</p></div>
+      <div class="card"><h3>🗺️ Stations</h3><p>Stations-service et bornes de recharge autour de vous, triées par distance. Prix SP95/SP98 officiels en France et en Espagne.</p></div>
+      <div class="card"><h3>🌧️ Alerte pluie</h3><p>Sur votre trajet, la pluie, la température et le vent annoncés ville par ville, pour savoir quand enfiler la tenue de pluie.</p></div>
+      <div class="card"><h3>📖 Manuel IA</h3><p>Importez le PDF du manuel de votre moto et posez votre question : la page complète s'affiche avec la phrase exacte surlignée, même sans connexion.</p></div>
+      <div class="card"><h3>🌍 4 langues</h3><p>Français, English, Español, Italiano, en version gratuite comme en Pro. Pause conseillée réglable, thèmes de menu et affichage mph.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Dupliquer le téléphone sur l'écran TFT</h2>
+    <p>Moto Dash Service fonctionne sur le téléphone et se duplique sur l'écran TFT de la moto. Le guide pas à pas, dans votre langue&nbsp;:</p>
+    <div class="links">
+      <a class="btn" href="aide-fr.html">🇫🇷 Guide en français</a>
+      <a class="btn" href="aide-es.html">🇪🇸 Guía en español</a>
+      <a class="btn" href="aide-it.html">🇮🇹 Guida in italiano</a>
+      <a class="btn" href="aide-en.html">🇬🇧 Guide in English</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Confidentialité</h2>
+    <p>Aucun compte, aucune publicité, aucune donnée vendue. Vos factures et le manuel de votre moto restent sur votre téléphone.</p>
+    <div class="links">
+      <a class="btn secondary" href="confidentialite.html">Politique de confidentialité</a>
+      <a class="btn secondary" href="privacy-en.html">Privacy policy (English)</a>
+    </div>
+  </section>
+
+  <footer>Moto Dash Service — application Android développée par un motard, pour les motards.</footer>
+</main>
+</body>
+</html>
