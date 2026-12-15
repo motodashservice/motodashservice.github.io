@@ -12,6 +12,7 @@ main{max-width:820px;margin:0 auto;padding:26px 18px 56px}
 h1{font-size:clamp(1.6rem,5vw,2.4rem);margin:0}
 section{background:rgba(7,30,58,.82);border:1px solid #2c5f96;border-radius:22px;padding:22px;margin:20px 0}
 h2{color:#ffb14e;margin:0 0 12px;font-size:1.35rem}
+h3{color:#ffb14e;margin:22px 0 8px;font-size:1.12rem}
 p,li{line-height:1.65;color:#dcecff}
 ol{padding-left:1.4em}li{margin:10px 0}
 .warn{border-color:#ff7a00;background:rgba(80,38,0,.35)}
@@ -34,9 +35,25 @@ strong{color:#fff}
     <ol>
       <li><strong>Installez MOTO-HUB</strong> sur votre téléphone Android et ouvrez-le une première fois pour accepter les autorisations demandées.</li>
       <li><strong>Coupez le VPN</strong> de votre téléphone, complètement, avant de vous connecter. Un VPN actif bloque la connexion avec la moto, c'est la cause d'échec la plus fréquente.</li>
-      <li><strong>Allumez la moto</strong> et affichez l'écran de connexion / QR code sur le TFT, selon le menu de votre moto.</li>
+      <li><strong>Allumez la moto</strong> et affichez l'écran de connexion sur le TFT, selon le menu de votre moto.</li>
+    </ol>
+    <p>Il existe ensuite <strong>deux méthodes de connexion</strong>. Essayez d'abord le QR code ; si cela ne fonctionne pas, utilisez la méthode manuelle.</p>
+
+    <h3>Méthode 1 : avec le QR code</h3>
+    <ol>
       <li><strong>Connectez le téléphone au Wi-Fi de la moto</strong> : dans les réglages Wi-Fi du téléphone, choisissez le réseau émis par la moto. Gardez les données mobiles activées, elles servent à la météo, aux stations et aux limitations.</li>
       <li><strong>Scannez le QR code</strong> affiché sur le TFT avec MOTO-HUB pour associer le téléphone et la moto.</li>
+    </ol>
+
+    <h3>Méthode 2 : manuelle, si le QR code ne fonctionne pas</h3>
+    <ol>
+      <li>Dans l'application ou le menu de connexion de la moto, <strong>choisissez le mode Apple</strong>, même si votre téléphone est un Android.</li>
+      <li>Notez le <strong>SSID</strong> (le nom du Wi-Fi de la moto) et le <strong>mot de passe</strong> affichés sur l'écran TFT.</li>
+      <li>Dans les réglages Wi-Fi du téléphone, <strong>sélectionnez ce SSID et saisissez manuellement le mot de passe</strong>, exactement comme il est affiché. Gardez les données mobiles activées.</li>
+      <li>Revenez dans MOTO-HUB et lancez la connexion.</li>
+    </ol>
+
+    <ol>
       <li><strong>Lancez la duplication</strong> dans MOTO-HUB (bouton de connexion), puis <strong>ouvrez Moto Dash Service</strong> : son écran apparaît sur le TFT.</li>
       <li><strong>Laissez l'écran du téléphone allumé</strong> pendant le trajet : si le téléphone se verrouille ou se met en veille, l'image disparaît du TFT. Moto Dash Service garde l'écran éveillé pendant son utilisation.</li>
     </ol>
@@ -47,7 +64,7 @@ strong{color:#fff}
     <ul>
       <li>Vérifiez que le <strong>VPN est bien coupé</strong>, pas seulement en pause.</li>
       <li>Vérifiez que le téléphone est bien connecté au <strong>Wi-Fi de la moto</strong> et pas à un autre réseau.</li>
-      <li>Rapprochez le téléphone de la moto et recommencez l'association par QR code.</li>
+      <li>Rapprochez le téléphone de la moto. Si le QR code ne fonctionne toujours pas, utilisez la <strong>méthode 2 manuelle</strong> ci-dessus : mode Apple, puis SSID et mot de passe saisis à la main.</li>
       <li>Redémarrez MOTO-HUB, puis la moto, et réessayez dans cet ordre.</li>
     </ul>
   </section>

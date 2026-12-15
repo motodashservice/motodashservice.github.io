@@ -12,6 +12,7 @@ main{max-width:820px;margin:0 auto;padding:26px 18px 56px}
 h1{font-size:clamp(1.6rem,5vw,2.4rem);margin:0}
 section{background:rgba(7,30,58,.82);border:1px solid #2c5f96;border-radius:22px;padding:22px;margin:20px 0}
 h2{color:#ffb14e;margin:0 0 12px;font-size:1.35rem}
+h3{color:#ffb14e;margin:22px 0 8px;font-size:1.12rem}
 p,li{line-height:1.65;color:#dcecff}
 ol{padding-left:1.4em}li{margin:10px 0}
 .warn{border-color:#ff7a00;background:rgba(80,38,0,.35)}
@@ -34,9 +35,25 @@ strong{color:#fff}
     <ol>
       <li><strong>Install MOTO-HUB</strong> on your Android phone and open it once to accept the permissions it asks for.</li>
       <li><strong>Turn your phone's VPN off</strong>, completely, before connecting. An active VPN blocks the connection to the bike; it is the most common cause of failure.</li>
-      <li><strong>Switch the bike on</strong> and bring up the connection / QR code screen on the TFT, using your bike's menu.</li>
+      <li><strong>Switch the bike on</strong> and bring up the connection screen on the TFT, using your bike's menu.</li>
+    </ol>
+    <p>There are then <strong>two connection methods</strong>. Try the QR code first; if that does not work, use the manual method.</p>
+
+    <h3>Method 1: with the QR code</h3>
+    <ol>
       <li><strong>Connect your phone to the bike's Wi-Fi</strong>: in your phone's Wi-Fi settings, choose the network broadcast by the motorcycle. Keep mobile data on; it is used for weather, fuel stations and speed limits.</li>
       <li><strong>Scan the QR code</strong> shown on the TFT with MOTO-HUB to pair the phone and the bike.</li>
+    </ol>
+
+    <h3>Method 2: manual, if the QR code does not work</h3>
+    <ol>
+      <li>In the bike's connection app or menu, <strong>choose Apple mode</strong>, even though your phone is an Android phone.</li>
+      <li>Note the <strong>SSID</strong> (the name of the bike's Wi-Fi network) and the <strong>password</strong> shown on the TFT screen.</li>
+      <li>In your phone's Wi-Fi settings, <strong>select that SSID and enter the password manually</strong>, exactly as shown. Keep mobile data on.</li>
+      <li>Go back to MOTO-HUB and start the connection.</li>
+    </ol>
+
+    <ol>
       <li><strong>Start mirroring</strong> in MOTO-HUB (connect button), then <strong>open Moto Dash Service</strong>: its screen appears on the TFT.</li>
       <li><strong>Keep your phone screen on</strong> during the ride: if the phone locks or goes to sleep, the picture disappears from the TFT. Moto Dash Service keeps the screen awake while in use.</li>
     </ol>
@@ -47,7 +64,7 @@ strong{color:#fff}
     <ul>
       <li>Check the <strong>VPN is fully off</strong>, not just paused.</li>
       <li>Check the phone is connected to the <strong>bike's Wi-Fi</strong>, not another network.</li>
-      <li>Bring the phone closer to the bike and repeat the QR code pairing.</li>
+      <li>Bring the phone closer to the bike. If the QR code still does not work, use <strong>manual method 2</strong> above: Apple mode, then enter the SSID and password by hand.</li>
       <li>Restart MOTO-HUB, then the bike, and try again in that order.</li>
     </ul>
   </section>
