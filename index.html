@@ -4,80 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moto Dash Service — Compteur GPS et carnet d'entretien moto</title>
-<meta name="description" content="Moto Dash Service : compteur GPS à vitesse réelle, limitation de vitesse, zones de danger, entretien, essence, stations, alerte pluie et Manuel IA, dupliqués sur l'écran TFT de la moto ou sur un écran Android Auto.">
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#04122b,#0b2a4a 55%,#123a66);color:#eef5ff;min-height:100vh}
-main{max-width:880px;margin:0 auto;padding:28px 18px 56px}
-.hero{text-align:center;padding:18px 0 8px}.hero img{width:min(300px,72vw);height:auto;border-radius:28px;box-shadow:0 14px 44px rgba(0,0,0,.45)}
-h1{font-size:clamp(2rem,6vw,3.2rem);margin:20px 0 8px;letter-spacing:.02em}
-.tagline{font-size:clamp(1.05rem,3.4vw,1.35rem);color:#bcd7ff;margin:0 auto 8px;max-width:680px;line-height:1.5}
+<meta name="description" content="Moto Dash Service : compteur GPS à vitesse réelle, commune exacte, limitation de vitesse, personnalisation gratuite, entretien, stations avec prix en France et en Espagne, alerte pluie et Manuel IA, dupliqués sur l'écran TFT de la moto.">
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#04122b,#0b2a4a 55%,#123a66);color:#eef5ff;min-height:100vh}
+main{max-width:960px;margin:0 auto;padding:20px 18px 56px}
+.langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 18px}
+.langs a{padding:9px 16px;border-radius:999px;border:1px solid #5b9bd5;color:#dcecff;text-decoration:none;font-weight:700;background:rgba(7,30,58,.7)}
+.langs a.active{background:#ff7a00;border-color:#ff7a00;color:#fff}
+.hero{text-align:center;padding:10px 0 8px}.hero img.logo{width:min(280px,70vw);height:auto;border-radius:28px;box-shadow:0 14px 44px rgba(0,0,0,.45)}
+h1{font-size:clamp(2rem,6vw,3.2rem);margin:18px 0 8px}
+.tagline{font-size:clamp(1.05rem,3.4vw,1.35rem);color:#bcd7ff;margin:0 auto 8px;max-width:720px;line-height:1.5}
 .price{display:inline-block;margin:14px 0 4px;padding:10px 18px;border:1px solid #5b9bd5;border-radius:999px;background:rgba(11,42,74,.75);font-weight:700}
 .price strong{color:#ffb14e}
 section{background:rgba(7,30,58,.82);border:1px solid #2c5f96;border-radius:22px;padding:22px;margin:22px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 h2{margin:0 0 14px;color:#ffb14e;font-size:1.45rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .card{background:rgba(255,255,255,.055);border:1px solid rgba(91,155,213,.45);border-radius:16px;padding:16px;line-height:1.5}
-.card h3{margin:0 0 6px;font-size:1.05rem;color:#fff}.card p{margin:0;color:#cfe2ff}
+.card h3{margin:0 0 6px;font-size:1.05rem}.card p{margin:0;color:#cfe2ff}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+figure{margin:0;text-align:center}figure img{width:100%;height:auto;border-radius:16px;border:1px solid #2c5f96}
+figure.wide{grid-column:1/-1}figcaption{color:#bcd7ff;font-size:.92rem;margin-top:8px;line-height:1.45}
 .links{display:flex;flex-wrap:wrap;gap:12px}
-a.btn{display:inline-block;padding:13px 20px;border-radius:999px;background:#ff7a00;color:#fff;text-decoration:none;font-weight:800}
+a.btn{display:inline-block;padding:13px 20px;border-radius:999px;background:#ff7a00;color:#fff;text-decoration:none;font-weight:800;border:0;cursor:pointer;font-size:1rem}
 a.btn.secondary{background:transparent;border:1px solid #5b9bd5;color:#dcecff}
-p{line-height:1.65;color:#dcecff}
-footer{text-align:center;color:#9dbfe8;font-size:.92rem;padding-top:8px}
-footer a{color:#bcd7ff}
-</style>
+p,li{line-height:1.65;color:#dcecff}ul{padding-left:1.3em}strong{color:#fff}
+form{display:grid;gap:12px}label{font-weight:700;color:#fff}
+input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #5b9bd5;background:rgba(255,255,255,.07);color:#fff;font:inherit}
+footer{text-align:center;color:#9dbfe8;font-size:.92rem;padding-top:8px}footer a{color:#bcd7ff}</style>
 </head>
 <body>
 <main>
+  <nav class="langs"><a href="index.html" class=active>🇫🇷 Français</a><a href="index-es.html">🇪🇸 Español</a><a href="index-it.html">🇮🇹 Italiano</a><a href="index-en.html">🇬🇧 English</a></nav>
   <div class="hero">
-    <img src="logo.png" alt="Logo Moto Dash Service">
+    <img class="logo" src="logo.png" alt="Logo Moto Dash Service">
     <h1>Moto Dash Service</h1>
-    <p class="tagline">Le compteur GPS et carnet d'entretien de votre moto, dupliqués sur l'écran TFT d'origine ou sur un écran Android Auto.</p>
+    <p class="tagline">Le compteur GPS et carnet d'entretien de votre moto, dupliqués sur l'écran TFT d'origine — ou utilisés directement sur le téléphone, en paysage ou en portrait.</p>
     <div class="price">Version gratuite &nbsp;•&nbsp; <strong>Pro 4,99&nbsp;€ une seule fois</strong>, sans abonnement</div>
   </div>
-
-  <section>
-    <h2>Pourquoi Moto Dash Service&nbsp;?</h2>
-    <p>Le compteur d'origine n'affiche pas la vitesse réelle. Moto Dash Service affiche la vitesse GPS, la vitesse réelle, avec toutes les informations utiles au motard, lisibles d'un coup d'œil sur l'écran TFT de la moto ou sur un écran Android Auto — ou directement sur le téléphone.</p>
+  <section><h2>Pourquoi Moto Dash Service&nbsp;?</h2><p>Le compteur d'origine n'affiche pas la vitesse réelle. Moto Dash Service affiche la <strong>vitesse GPS, la vitesse réelle</strong>, la <strong>commune exacte</strong> où vous vous trouvez et la <strong>limitation de vitesse</strong> de la route, lisibles d'un coup d'œil. La limitation affichée est une aide : <strong>le panneau réel au bord de la route prime toujours</strong>.</p></section>
+  <section><h2>Nouveautés</h2><ul><li><strong>Personnalisation gratuite</strong> : affichez ou masquez boussole, météo et ville, jauge essence, témoins d'alerte, pause conseillée et altitude. La vitesse et la limitation restent toujours affichées.</li><li><strong>Compteur portrait</strong> : un compteur vertical pour le téléphone seul, en plus du paysage pour la duplication sur le TFT.</li><li><strong>Export / import de vos données</strong> : réglages, entretien, factures, consommation et trajet dans un fichier, pour changer de téléphone sans rien perdre.</li><li><strong>Onglet Support</strong> : écrivez-nous directement depuis l'application (formulaire ci-dessous aussi).</li><li><strong>Commune exacte et limitation</strong> plus précises et plus rapides.</li><li><strong>Police du menu</strong> réglable (petite, normale, grande) : seuls les textes du menu changent, rien sur le compteur.</li><li><strong>Dates au format français jj/mm/aaaa</strong> en français, espagnol et italien.</li></ul></section>
+  <section><h2>L'application en images</h2><div class="shots"><figure class="wide"><img src="capture-compteur-paysage.jpg" alt="Le compteur paysage, dupliqué sur l'écran TFT : vitesse GPS réelle, limitation, commune, météo, pause conseillée." loading="lazy"><figcaption>Le compteur paysage, dupliqué sur l'écran TFT : vitesse GPS réelle, limitation, commune, météo, pause conseillée.</figcaption></figure>
+<figure><img src="capture-compteur-portrait.jpg" alt="Le nouveau compteur portrait, pour le téléphone seul." loading="lazy"><figcaption>Le nouveau compteur portrait, pour le téléphone seul.</figcaption></figure>
+<figure><img src="capture-entretien.jpg" alt="Entretien (thème Violet néon) : révision, chaîne, pneus, avec alertes à l'avance." loading="lazy"><figcaption>Entretien (thème Violet néon) : révision, chaîne, pneus, avec alertes à l'avance.</figcaption></figure>
+<figure><img src="capture-entretien-historique.jpg" alt="Historique d'entretien et factures importées ou photographiées, gardées sur le téléphone." loading="lazy"><figcaption>Historique d'entretien et factures importées ou photographiées, gardées sur le téléphone.</figcaption></figure>
+<figure><img src="capture-stations.jpg" alt="Stations autour de vous, triées par distance, avec les prix SP95/SP98 officiels en France et en Espagne." loading="lazy"><figcaption>Stations autour de vous, triées par distance, avec les prix SP95/SP98 officiels en France et en Espagne.</figcaption></figure>
+<figure><img src="capture-alerte-pluie-fr.jpg" alt="Alerte pluie Paris → Poitiers : pluie, température et vent ville par ville, à l'heure de passage." loading="lazy"><figcaption>Alerte pluie Paris → Poitiers : pluie, température et vent ville par ville, à l'heure de passage.</figcaption></figure>
+<figure><img src="capture-manuel-ia-es.jpg" alt="Manuel IA (en espagnol sur la capture) : la page complète de votre manuel, phrase exacte surlignée." loading="lazy"><figcaption>Manuel IA (en espagnol sur la capture) : la page complète de votre manuel, phrase exacte surlignée.</figcaption></figure>
+<figure><img src="capture-personnalisation.jpg" alt="Personnalisation gratuite : choisissez les éléments affichés sur le compteur." loading="lazy"><figcaption>Personnalisation gratuite : choisissez les éléments affichés sur le compteur.</figcaption></figure>
+<figure><img src="capture-police-export.jpg" alt="Police du menu réglable et export / import de vos données." loading="lazy"><figcaption>Police du menu réglable et export / import de vos données.</figcaption></figure>
+<figure><img src="capture-reglages-langue-theme.jpg" alt="Langues et thèmes du menu, dont le Violet néon." loading="lazy"><figcaption>Langues et thèmes du menu, dont le Violet néon.</figcaption></figure>
+</div></section>
+  <section><h2>Les fonctions</h2><div class="grid"><div class="card"><h3>🏍️ Compteur GPS</h3><p>Vitesse réelle par GPS, distance, temps de roulage, moyenne, vitesse maximum, heure et altitude. Le trajet est conservé même si l'application se ferme, et rien ne s'efface sans votre confirmation.</p></div><div class="card"><h3>🚦 Limitation de vitesse</h3><p>La limitation de la route affichée en permanence ; la vitesse passe en rouge à partir de 5 km/h au-dessus. Le panneau réel prime toujours.</p></div><div class="card"><h3>⚠️ Zones de danger (Pro)</h3><p>Un bandeau de vigilance dans les zones de danger, sans jamais indiquer l'emplacement exact d'un radar.</p></div><div class="card"><h3>🔧 Entretien et factures (Pro)</h3><p>Révision, chaîne, pneus : témoins d'alerte à l'avance, historique et factures importées ou photographiées.</p></div><div class="card"><h3>⛽ Essence (Pro)</h3><p>Jauge et kilomètres restants estimés, consommation mesurée entre deux pleins, alerte réserve.</p></div><div class="card"><h3>🗺️ Stations (Pro)</h3><p>Stations-service et bornes de recharge triées par distance. Prix SP95/SP98 officiels en France et en Espagne uniquement ; ailleurs, aucun prix inventé.</p></div><div class="card"><h3>🌧️ Alerte pluie (Pro)</h3><p>Sur votre trajet, pluie, température et vent ville par ville, à l'heure de passage.</p></div><div class="card"><h3>📖 Manuel IA (Pro)</h3><p>Importez le PDF du manuel de votre moto : la page complète s'affiche avec la phrase exacte surlignée, même sans connexion.</p></div><div class="card"><h3>🎨 Personnalisation gratuite</h3><p>Éléments du compteur affichés ou masqués, thèmes, police du menu, compteur portrait, export/import : gratuit, sans cadenas Pro.</p></div><div class="card"><h3>🌍 4 langues</h3><p>Français, English, Español, Italiano, en version gratuite comme en Pro. Dates au format jj/mm/aaaa.</p></div></div></section>
+  <section><h2>Dupliquer le téléphone sur l'écran TFT</h2><p>Moto Dash Service tourne sur le téléphone et son écran se duplique (fonction miroir) sur l'écran TFT d'origine de la moto avec MOTO-HUB. Ce n'est pas Android Auto officiel : c'est la duplication de l'écran du téléphone, et l'application peut aussi être affichée sur un écran Android Auto via la duplication. Le guide pas à pas, dans votre langue&nbsp;:</p><div class="links"><a class="btn" href="aide-fr.html">🇫🇷 Guide en français</a><a class="btn secondary" href="aide-es.html">🇪🇸 Guía en español</a><a class="btn secondary" href="aide-it.html">🇮🇹 Guida in italiano</a><a class="btn secondary" href="aide-en.html">🇬🇧 Guide in English</a></div></section>
+  <section><h2>Support</h2><p>Une question, un problème, une idée&nbsp;? Écrivez à <a href="mailto:motodashservice@gmail.com" style="color:#ffb14e">motodashservice@gmail.com</a> ou utilisez ce formulaire : il ouvre votre application e-mail avec le message pré-rempli.</p>
+    <form action="mailto:motodashservice@gmail.com" method="post" enctype="text/plain">
+      <div><label for="nom">Votre nom</label><input id="nom" name="nom" type="text" autocomplete="name"></div>
+      <div><label for="email">Votre e-mail</label><input id="email" name="email" type="email" autocomplete="email"></div>
+      <div><label for="message">Votre message</label><textarea id="message" name="message" rows="6" required></textarea></div>
+      <div><button class="btn" type="submit">Envoyer par e-mail</button></div>
+    </form>
   </section>
-
-  <section>
-    <h2>Les fonctions</h2>
-    <div class="grid">
-      <div class="card"><h3>🏍️ Compteur GPS</h3><p>Vitesse réelle par GPS, distance, temps de roulage, moyenne, vitesse maximum, heure et altitude. Le trajet est conservé même si l'application se ferme.</p></div>
-      <div class="card"><h3>🚦 Limitation de vitesse</h3><p>La limitation de la route affichée en permanence ; la vitesse passe en rouge à partir de 5&nbsp;km/h au-dessus.</p></div>
-      <div class="card"><h3>⚠️ Zones de danger</h3><p>Un bandeau de vigilance dans les zones de danger, sans jamais indiquer l'emplacement exact d'un radar.</p></div>
-      <div class="card"><h3>🔧 Entretien et factures</h3><p>Révision, chaîne, pneus : témoins d'alerte à l'avance, historique d'entretien et factures importées ou photographiées, gardées sur le téléphone.</p></div>
-      <div class="card"><h3>⛽ Essence</h3><p>Jauge et kilomètres restants estimés, consommation mesurée entre deux pleins, alerte réserve avec la station la plus proche.</p></div>
-      <div class="card"><h3>🗺️ Stations</h3><p>Stations-service et bornes de recharge autour de vous, triées par distance. Prix SP95/SP98 officiels en France et en Espagne.</p></div>
-      <div class="card"><h3>🌧️ Alerte pluie</h3><p>Sur votre trajet, la pluie, la température et le vent annoncés ville par ville, pour savoir quand enfiler la tenue de pluie.</p></div>
-      <div class="card"><h3>📖 Manuel IA</h3><p>Importez le PDF du manuel de votre moto et posez votre question : la page complète s'affiche avec la phrase exacte surlignée, même sans connexion.</p></div>
-      <div class="card"><h3>🌍 4 langues</h3><p>Français, English, Español, Italiano, en version gratuite comme en Pro. Pause conseillée réglable, thèmes de menu et affichage mph.</p></div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Dupliquer le téléphone sur l'écran TFT ou Android Auto</h2>
-    <p>Moto Dash Service fonctionne sur le téléphone et se duplique sur l'écran TFT de la moto avec MOTO-HUB, ou sur un écran Android Auto avec UnknownAuto. Le guide pas à pas, dans votre langue&nbsp;:</p>
-    <div class="links">
-      <a class="btn" href="aide-fr.html">🇫🇷 Guide en français</a>
-      <a class="btn" href="aide-es.html">🇪🇸 Guía en español</a>
-      <a class="btn" href="aide-it.html">🇮🇹 Guida in italiano</a>
-      <a class="btn" href="aide-en.html">🇬🇧 Guide in English</a>
-    </div>
-  </section>
-
-  <section>
-    <h2>Confidentialité</h2>
-    <p>Aucun compte, aucune publicité, aucune donnée vendue. Vos factures et le manuel de votre moto restent sur votre téléphone.</p>
-    <div class="links">
-      <a class="btn secondary" href="confidentialite.html">Politique de confidentialité</a>
-      <a class="btn secondary" href="privacy-en.html">Privacy policy (English)</a>
-      <a class="btn secondary" href="privacidad-es.html">Política de privacidad (español)</a>
-      <a class="btn secondary" href="privacy-it.html">Informativa sulla privacy (italiano)</a>
-    </div>
-  </section>
-
-  <footer>Moto Dash Service — application Android développée par un motard, pour les motards.</footer>
+  <section><h2>Confidentialité</h2><p>Aucun compte, aucune publicité, aucune donnée vendue. Vos factures et le manuel de votre moto restent sur votre téléphone.</p><div class="links"><a class="btn" href="confidentialite.html">Confidentialité (français)</a><a class="btn secondary" href="privacy-en.html">Privacy policy (English)</a><a class="btn secondary" href="privacidad-es.html">Privacidad (español)</a><a class="btn secondary" href="privacy-it.html">Privacy (italiano)</a></div></section>
+  <footer>Moto Dash Service — application Android développée par un motard, pour les motards. Contact : <a href="mailto:motodashservice@gmail.com">motodashservice@gmail.com</a></footer>
 </main>
 </body>
 </html>
