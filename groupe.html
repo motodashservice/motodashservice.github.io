@@ -39,6 +39,7 @@ p{color:#cfe2ff;line-height:1.6}
   <a class="btn alt" href="https://play.google.com/apps/testing/com.carlos.compteurtrk">Je n'ai pas l'application : rejoindre le test sur Google Play</a>
 
   <p class="note">Si l'application ne s'ouvre pas, installe-la avec le lien ci-dessus, puis rouvre ce lien d'invitation. Tu peux aussi saisir le code du groupe directement dans l'application, onglet Premium puis Groupe.</p>
+  <p class="note"><a id="openAppDirect" href="#" style="color:#ffb14e">Ouvrir avec le lien direct de l'application</a></p>
   <p class="note"><a href="index.html" style="color:#ffb14e">Découvrir Moto Dash Service</a></p>
 </main>
 <script>
@@ -47,13 +48,31 @@ var params = new URLSearchParams(window.location.search);
 var code = (params.get("code") || "").trim().toUpperCase();
 var message = document.getElementById("message");
 var openApp = document.getElementById("openApp");
+var openAppDirect = document.getElementById("openAppDirect");
+var playTest =
+  "https://play.google.com/apps/testing/com.carlos.compteurtrk";
 
 if (/^[A-Z0-9-]{4,64}$/.test(code)) {
   var deepLink = "motodash://groupe?code=" + encodeURIComponent(code);
+  // Lien intent Android robuste : il nomme le paquet de
+  // l'application, donc Chrome sait quelle application ouvrir
+  // (le schéma seul motodash:// ne faisait rien quand
+  // l'application installée ne le déclarait pas encore, ou
+  // quand Chrome bloquait le schéma inconnu). Si
+  // l'application n'est pas installée, repli automatique
+  // vers la page de test Google Play.
+  var intentLink = "intent://groupe?code=" +
+    encodeURIComponent(code) +
+    "#Intent;scheme=motodash;package=com.carlos.compteurtrk;" +
+    "S.browser_fallback_url=" + encodeURIComponent(playTest) +
+    ";end";
   document.getElementById("code").textContent = code;
   document.getElementById("codeCard").hidden = false;
-  openApp.href = deepLink;
-  // Tentative d'ouverture directe de l'application.
+  openApp.href = intentLink;
+  openAppDirect.href = deepLink;
+  // Tentative d'ouverture directe de l'application (schéma
+  // seul : sans danger si l'application ne répond pas, la
+  // page reste affichée avec le bouton intent ci-dessous).
   setTimeout(function () { window.location.href = deepLink; }, 400);
   setTimeout(function () {
     message.textContent = "Si l'application ne s'est pas ouverte, " +
@@ -63,7 +82,11 @@ if (/^[A-Z0-9-]{4,64}$/.test(code)) {
   message.textContent = "Lien incomplet : aucun code de groupe " +
     "valable. Demande au chef de groupe de renvoyer l'invitation, " +
     "ou saisis le code dans l'application.";
-  openApp.href = "motodash://groupe";
+  openApp.href = "intent://groupe" +
+    "#Intent;scheme=motodash;package=com.carlos.compteurtrk;" +
+    "S.browser_fallback_url=" + encodeURIComponent(playTest) +
+    ";end";
+  openAppDirect.href = "motodash://groupe";
 }
 </script>
 </body>
