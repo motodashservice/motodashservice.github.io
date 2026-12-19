@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duplicar o telemóvel no ecrã TFT ou Android Auto — Moto Dash Service</title>
+<meta name="description" content="Guia passo a passo para mostrar o Moto Dash Service no ecrã TFT da tua moto com o MOTO-HUB, ou num ecrã Android Auto com o UnknownAuto.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#04122b,#0b2a4a 55%,#123a66);color:#eef5ff;min-height:100vh}
+main{max-width:820px;margin:0 auto;padding:26px 18px 56px}
+.top{display:flex;align-items:center;gap:16px;margin-bottom:8px}.top img{width:74px;height:auto;border-radius:16px}
+h1{font-size:clamp(1.6rem,5vw,2.4rem);margin:0}
+section{background:rgba(7,30,58,.82);border:1px solid #2c5f96;border-radius:22px;padding:22px;margin:20px 0}
+h2{color:#ffb14e;margin:0 0 12px;font-size:1.35rem}
+h3{color:#ffb14e;margin:22px 0 8px;font-size:1.12rem}
+p,li{line-height:1.65;color:#dcecff}
+ol{padding-left:1.4em}li{margin:10px 0}
+.warn{border-color:#ff7a00;background:rgba(80,38,0,.35)}
+a{color:#ffb14e}.langs a{margin-right:14px;font-weight:700;text-decoration:none}
+strong{color:#fff}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><img src="logo.png" alt="Moto Dash Service"><h1>Duplicar o telemóvel no ecrã TFT ou Android Auto</h1></div>
+  <p class="langs"><a href="aide-fr.html">🇫🇷 Français</a><a href="aide-es.html">🇪🇸 Español</a><a href="aide-it.html">🇮🇹 Italiano</a><a href="aide-en.html">🇬🇧 English</a><a href="aide-de.html">🇩🇪 Deutsch</a><a href="aide-pt.html">🇵🇹 Português</a></p>
+
+  <section><h2>O princípio</h2><p>O Moto Dash Service funciona no teu telemóvel Android. Com a aplicação <strong>MOTO-HUB</strong>, o ecrã do telemóvel é duplicado no ecrã TFT original da tua moto: vês o velocímetro GPS, o limite de velocidade, os avisos de manutenção e tudo o resto diretamente na moto.</p></section>
+  <section><h2>Passo a passo</h2><ol>
+  <li><strong>Instala o MOTO-HUB</strong> no teu telemóvel Android e abre-o uma primeira vez para aceitar as permissões pedidas.</li>
+  <li><strong>Desliga completamente a VPN do telemóvel</strong> antes de ligar. Uma VPN ativa bloqueia a ligação à moto; é a causa mais frequente de falha.</li>
+  <li><strong>Liga a moto</strong> e mostra o ecrã de ligação no TFT, através do menu da tua moto.</li></ol>
+  <p>Depois há <strong>dois métodos de ligação</strong>. Tenta primeiro o código QR; se não funcionar, usa o método manual.</p>
+  <h3>Método 1: com o código QR</h3><ol>
+  <li><strong>Liga o telemóvel ao Wi-Fi da moto</strong>: nas definições Wi-Fi do telemóvel, escolhe a rede transmitida pela moto. Mantém os dados móveis ligados; são usados para a meteorologia, os postos de combustível e os limites de velocidade.</li>
+  <li><strong>Lê o código QR</strong> mostrado no TFT com o MOTO-HUB para associar o telemóvel e a moto.</li></ol>
+  <h3>Método 2: manual, se o código QR não funcionar</h3><ol>
+  <li>Na aplicação ou no menu de ligação da moto, <strong>escolhe o modo Apple</strong>, mesmo que o teu telemóvel seja Android.</li>
+  <li>Anota o <strong>SSID</strong> (o nome do Wi-Fi da moto) e a <strong>palavra-passe</strong> mostrados no ecrã TFT.</li>
+  <li>Nas definições Wi-Fi do telemóvel, <strong>seleciona esse SSID e introduz a palavra-passe manualmente</strong>, exatamente como mostrada. Mantém os dados móveis ligados.</li>
+  <li>Volta ao MOTO-HUB e inicia a ligação.</li></ol><ol>
+  <li><strong>Inicia a duplicação</strong> no MOTO-HUB (botão de ligação) e depois <strong>abre o Moto Dash Service</strong>: o seu ecrã aparece no TFT.</li>
+  <li><strong>Mantém o ecrã do telemóvel ligado</strong> durante o trajeto: se o telemóvel bloquear ou entrar em suspensão, a imagem desaparece do TFT. O Moto Dash Service mantém o ecrã acordado durante a utilização.</li></ol></section>
+  <section><h2>Se não ligar</h2><ul>
+  <li>Verifica se a <strong>VPN está completamente desligada</strong>, não apenas em pausa.</li>
+  <li>Verifica se o telemóvel está ligado ao <strong>Wi-Fi da moto</strong>, e não a outra rede.</li>
+  <li>Aproxima o telemóvel da moto. Se o código QR continuar a não funcionar, usa o <strong>método manual 2</strong> acima: modo Apple, depois SSID e palavra-passe à mão.</li>
+  <li>Reinicia o MOTO-HUB, depois a moto, e tenta outra vez nessa ordem.</li></ul></section>
+  <section><h2>Ecrã Android Auto com UnknownAuto</h2><p>Tens um ecrã <strong>Android Auto</strong> separado, por exemplo um ecrã Wi-Fi no guiador? Para esse ecrã, o <strong>UnknownAuto</strong> é o que permite mostrar o Moto Dash Service no Android Auto.</p><ol>
+  <li><strong>Instala o UnknownAuto</strong> no teu telemóvel Android e aceita as permissões pedidas.</li>
+  <li><strong>Liga o UnknownAuto ao teu ecrã Android Auto</strong>, seguindo as instruções do UnknownAuto e do teu ecrã.</li>
+  <li><strong>Abre o Moto Dash Service</strong>: o seu ecrã aparecerá no ecrã Android Auto.</li>
+  <li><strong>Mantém o ecrã do telemóvel ligado</strong> durante o trajeto: se o telemóvel bloquear ou entrar em suspensão, a imagem pode desaparecer.</li></ol><ul>
+  <li><strong>O UnknownAuto é uma aplicação de terceiros</strong>: não é uma aplicação Moto Dash Service, nem um produto oficial da Google ou da Benelli. Pode mudar ou deixar de funcionar após atualizações.</li>
+  <li><strong>O Moto Dash Service não é uma aplicação Android Auto nativa</strong>: funciona no telemóvel e é mostrado no ecrã Android Auto através do UnknownAuto.</li>
+  <li><strong>O Moto Dash Service também funciona sem duplicação</strong>, diretamente só no telemóvel.</li>
+  <li><strong>Nunca mexas no telemóvel a conduzir.</strong> Faz todas as definições parado, antes de arrancar.</li></ul></section>
+  <section class="warn"><h2>Para saber, com honestidade</h2><ul>
+  <li><strong>O MOTO-HUB é uma aplicação de terceiros, experimental</strong>: não é uma aplicação Moto Dash Service, nem um produto oficial da Benelli ou de outro fabricante. Pode mudar ou deixar de funcionar com atualizações.</li>
+  <li><strong>O Moto Dash Service também funciona sem duplicação</strong>, diretamente só no telemóvel, por exemplo num suporte de guiador.</li>
+  <li><strong>Nunca uses o telemóvel a conduzir.</strong> Faz todas as definições parado, antes de arrancar.</li></ul></section>
+  <p><a href="index-pt.html">← Voltar à página inicial do Moto Dash Service</a> · <a href="privacy-pt.html">Privacidade</a></p>
+  <p class="langs"><a href="index-pt.html">🏠 Moto Dash Service</a> Contacto: <a href="mailto:motodashservice@gmail.com">motodashservice@gmail.com</a></p>
+
+</main>
+</body>
+</html>
