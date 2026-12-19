@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Suivi en direct — Moto Dash Service</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#030d1f;color:#eef5ff}
+main{max-width:760px;margin:auto;padding:24px 16px 40px}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+.brand img{width:50px;height:50px;object-fit:cover;border-radius:12px}
+.brand b{font-size:1.15rem;display:block}
+.brand span{color:#9db9dd;font-size:.85rem}
+h1{color:#ff7a00;font-size:1.9rem;margin:8px 0 4px;text-transform:uppercase}
+.sub{color:#bcd7ff;margin:0 0 18px;line-height:1.5}
+.card{background:#061a36;border:1px solid #24507f;border-radius:16px;padding:18px;margin-bottom:16px}
+#status{font-size:1.1rem;font-weight:800;line-height:1.45}
+#status.err{color:#ffb14e}
+#fall{display:none;background:#7a1000;border:1px solid #ff2d2d;border-radius:16px;padding:16px;margin-bottom:16px;font-weight:800;font-size:1.1rem;line-height:1.45}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+.stat{flex:1 1 150px;background:#061a36;border:1px solid #24507f;border-radius:16px;padding:16px;text-align:center}
+.stat small{color:#9db9dd;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.stat b{display:block;font-size:2.1rem;margin-top:4px}
+.stat span{color:#bcd7ff}
+#map{position:relative;height:440px;max-height:65vh;border-radius:16px;overflow:hidden;border:1px solid #24507f;background:#0a2247;margin-bottom:8px}
+#map img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none}
+#marker{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#ff7a00;border:4px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.55);z-index:3}
+.attr{color:#9db9dd;font-size:.8rem;text-align:right}
+.attr a{color:#ffb14e}
+.note{color:#9db9dd;line-height:1.6;font-size:.95rem}
+a{color:#ffb14e}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="logo.png" alt="Moto Dash Service"><span><b>Moto Dash Service</b><span>Suivi famille en direct</span></span></div>
+  <h1>Suivi en direct</h1>
+  <p class="sub">Aucun compte, aucune application à installer : la position s'affiche ici, seulement si le motard a activé le suivi famille.</p>
+
+  <div id="fall" role="alert"></div>
+
+  <div class="card"><div id="status">Connexion au suivi…</div></div>
+
+  <div id="live" hidden>
+    <div class="row">
+      <div class="stat"><small>Motard</small><b id="name" style="font-size:1.5rem">—</b></div>
+      <div class="stat"><small>Vitesse</small><b><span id="speed">—</span></b><span>km/h</span></div>
+      <div class="stat"><small>Mise à jour</small><b id="updated" style="font-size:1.5rem">—</b><span id="age"></span></div>
+    </div>
+    <div style="height:16px"></div>
+    <div id="map" aria-label="Carte de la position du motard"><div id="marker"></div></div>
+    <div class="attr">Carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>
+  </div>
+
+  <p class="note">La page se met à jour toute seule toutes les 5 secondes. Si le motard arrête le suivi, la position n'est plus partagée.</p>
+  <p class="note"><a href="index.html">Découvrir Moto Dash Service</a></p>
+</main>
+<script>
+"use strict";
+// Meme projet Firebase gratuit que l'application : cle Web publique
+// (authentification anonyme seulement) et URL Realtime Database
+// reprises de FirebaseConfig dans l'app.
+var API_KEY = "AIzaSyB4FWWy3R4SRoHYLzHUb5c67x5yQG0kpwY";
+var DB_URL = "https://moto-dash-service-default-rtdb.europe-west1.firebasedatabase.app";
+var POLL_MS = 5000;
+var ZOOM = 15;
+
+var statusEl = document.getElementById("status");
+var liveEl = document.getElementById("live");
+var fallEl = document.getElementById("fall");
+var nameEl = document.getElementById("name");
+var speedEl = document.getElementById("speed");
+var updatedEl = document.getElementById("updated");
+var ageEl = document.getElementById("age");
+var mapEl = document.getElementById("map");
+var markerEl = document.getElementById("marker");
+
+var params = new URLSearchParams(window.location.search);
+var code = (params.get("code") || "").trim().toUpperCase();
+var token = null;
+var tokenExpiry = 0;
+var lastLat = null;
+var lastLon = null;
+var lastUpdatedAt = 0;
+var timer = null;
+
+function setStatus(text, isError) {
+  statusEl.textContent = text;
+  statusEl.className = isError ? "err" : "";
+}
+
+function formatTime(ms) {
+  if (!ms) return "—";
+  return new Date(ms).toLocaleTimeString("fr-FR",
+    { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function ageText() {
+  if (!lastUpdatedAt) { ageEl.textContent = ""; return; }
+  var seconds = Math.max(0, Math.round((Date.now() - lastUpdatedAt) / 1000));
+  if (seconds < 5) ageEl.textContent = "à l'instant";
+  else if (seconds < 60) ageEl.textContent = "il y a " + seconds + " s";
+  else ageEl.textContent = "il y a " + Math.round(seconds / 60) + " min" +
+    (seconds > 60 ? " — position peut-être figée" : "");
+}
+
+// Carte OpenStreetMap sans librairie : tuiles img positionnees
+// autour du point, marqueur au centre.
+function drawMap(lat, lon) {
+  var width = mapEl.clientWidth;
+  var height = mapEl.clientHeight;
+  if (!width || !height) return;
+  var n = Math.pow(2, ZOOM);
+  var xFloat = (lon + 180) / 360 * n;
+  var latRad = lat * Math.PI / 180;
+  var yFloat = (1 - Math.log(Math.tan(latRad) +
+    1 / Math.cos(latRad)) / Math.PI) / 2 * n;
+  var centerTileX = Math.floor(xFloat);
+  var centerTileY = Math.floor(yFloat);
+  var offsetX = width / 2 - (xFloat - centerTileX) * 256;
+  var offsetY = height / 2 - (yFloat - centerTileY) * 256;
+  var tilesX = Math.ceil(width / 256) + 2;
+  var tilesY = Math.ceil(height / 256) + 2;
+  var startX = centerTileX - Math.floor(tilesX / 2);
+  var startY = centerTileY - Math.floor(tilesY / 2);
+  var old = mapEl.querySelectorAll("img");
+  for (var i = 0; i < old.length; i++) old[i].remove();
+  for (var ty = 0; ty < tilesY; ty++) {
+    for (var tx = 0; tx < tilesX; tx++) {
+      var tileX = ((startX + tx) % n + n) % n;
+      var tileY = startY + ty;
+      if (tileY < 0 || tileY >= n) continue;
+      var img = document.createElement("img");
+      img.src = "https://tile.openstreetmap.org/" + ZOOM + "/" +
+        tileX + "/" + tileY + ".png";
+      img.alt = "";
+      img.style.left = (offsetX + (startX + tx - centerTileX) * 256) + "px";
+      img.style.top = (offsetY + (startY + ty - centerTileY) * 256) + "px";
+      mapEl.insertBefore(img, markerEl);
+    }
+  }
+}
+
+function signInAnonymous() {
+  return fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" +
+      encodeURIComponent(API_KEY), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ returnSecureToken: true })
+    })
+    .then(function (r) {
+      if (!r.ok) throw new Error("auth " + r.status);
+      return r.json();
+    })
+    .then(function (json) {
+      token = json.idToken;
+      var expiresIn = parseInt(json.expiresIn, 10) || 3600;
+      tokenExpiry = Date.now() + Math.max(60, expiresIn - 60) * 1000;
+      return token;
+    });
+}
+
+function ensureToken() {
+  if (token && Date.now() < tokenExpiry) return Promise.resolve(token);
+  return signInAnonymous();
+}
+
+function fetchFamily(retry) {
+  return ensureToken().then(function (t) {
+    var url = DB_URL + "/groups/_family/" + encodeURIComponent(code) +
+      ".json?auth=" + encodeURIComponent(t);
+    return fetch(url).then(function (r) {
+      if ((r.status === 401 || r.status === 403) && retry) {
+        token = null;
+        tokenExpiry = 0;
+        return fetchFamily(false);
+      }
+      if (!r.ok) throw new Error("db " + r.status);
+      return r.json();
+    });
+  });
+}
+
+function showData(data) {
+  if (data === null || typeof data !== "object") {
+    liveEl.hidden = true;
+    fallEl.style.display = "none";
+    setStatus("Code invalide ou suivi introuvable. Vérifie le lien " +
+      "reçu, ou demande au motard de relancer le suivi famille.", true);
+    return;
+  }
+  var name = typeof data.name === "string" && data.name ? data.name : "Motard";
+  lastUpdatedAt = typeof data.updatedAt === "number" ? data.updatedAt : 0;
+  nameEl.textContent = name;
+  updatedEl.textContent = formatTime(lastUpdatedAt);
+  ageText();
+
+  if (typeof data.fallAt === "number" && data.fallAt > 0) {
+    fallEl.textContent = "⚠ Alerte chute signalée à " +
+      formatTime(data.fallAt) + ". Essaie de joindre " + name + ".";
+    fallEl.style.display = "block";
+  } else {
+    fallEl.style.display = "none";
+  }
+
+  if (data.status === "ended") {
+    liveEl.hidden = false;
+    speedEl.textContent = "—";
+    mapEl.style.display = "none";
+    setStatus("Suivi arrêté par " + name + ". La position n'est " +
+      "plus partagée.", false);
+    return;
+  }
+
+  var lat = typeof data.lat === "number" ? data.lat : null;
+  var lon = typeof data.lon === "number" ? data.lon : null;
+  speedEl.textContent =
+    typeof data.speedKmh === "number" ? String(Math.round(data.speedKmh)) : "—";
+  liveEl.hidden = false;
+  if (lat === null || lon === null) {
+    mapEl.style.display = "none";
+    setStatus("Suivi actif pour " + name + " : en attente du " +
+      "premier point GPS…", false);
+    return;
+  }
+  mapEl.style.display = "block";
+  setStatus("Suivi en direct de " + name + ".", false);
+  if (lat !== lastLat || lon !== lastLon) {
+    lastLat = lat;
+    lastLon = lon;
+    drawMap(lat, lon);
+  }
+}
+
+function poll() {
+  fetchFamily(true)
+    .then(showData)
+    .catch(function () {
+      setStatus("Connexion impossible pour le moment. Nouvel essai " +
+        "dans quelques secondes…", true);
+    })
+    .then(function () {
+      timer = setTimeout(poll, POLL_MS);
+    });
+}
+
+window.addEventListener("resize", function () {
+  if (lastLat !== null && lastLon !== null && !liveEl.hidden) {
+    drawMap(lastLat, lastLon);
+  }
+});
+setInterval(ageText, 1000);
+
+if (!/^[A-Z0-9-]{4,64}$/.test(code)) {
+  setStatus("Lien incomplet : aucun code de suivi valable. Ouvre " +
+    "le lien complet envoyé par le motard.", true);
+} else {
+  poll();
+}
+</script>
+</body>
+</html>

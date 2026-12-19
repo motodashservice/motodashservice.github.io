@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Rejoindre le groupe — Moto Dash Service</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#030d1f;color:#eef5ff}
+main{max-width:640px;margin:auto;padding:24px 16px 40px;text-align:center}
+.brand{display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:18px}
+.brand img{width:50px;height:50px;object-fit:cover;border-radius:12px}
+.brand b{font-size:1.15rem;display:block;text-align:left}
+.brand span{color:#9db9dd;font-size:.85rem}
+h1{color:#ff7a00;font-size:1.9rem;margin:8px 0 10px;text-transform:uppercase}
+p{color:#cfe2ff;line-height:1.6}
+.card{background:#061a36;border:1px solid #24507f;border-radius:16px;padding:22px;margin:20px 0}
+#code{font-size:1.8rem;font-weight:900;letter-spacing:.14em;color:#fff;word-break:break-all}
+.btn{display:block;background:#ff7a00;color:#07182b;padding:17px 24px;border-radius:14px;text-decoration:none;font-weight:900;font-size:1.1rem;margin:14px 0}
+.btn.alt{background:transparent;color:#ffb14e;border:1.5px solid #ff7a00}
+.note{color:#9db9dd;font-size:.95rem}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="logo.png" alt="Moto Dash Service"><span><b>Moto Dash Service</b><span>Mode groupe Premium</span></span></div>
+  <h1>Rejoindre le groupe</h1>
+  <p>Un motard t'invite dans son groupe Moto Dash Service : positions et distances des motards sur une carte partagée, jusqu'à 10 motards.</p>
+
+  <div class="card" id="codeCard" hidden>
+    <p style="margin:0 0 6px;color:#9db9dd;font-weight:800">CODE DU GROUPE</p>
+    <div id="code"></div>
+  </div>
+
+  <p id="message">Ouverture de l'application…</p>
+
+  <a class="btn" id="openApp" href="#">Ouvrir l'application</a>
+  <a class="btn alt" href="https://play.google.com/apps/testing/com.carlos.compteurtrk">Je n'ai pas l'application : rejoindre le test sur Google Play</a>
+
+  <p class="note">Si l'application ne s'ouvre pas, installe-la avec le lien ci-dessus, puis rouvre ce lien d'invitation. Tu peux aussi saisir le code du groupe directement dans l'application, onglet Premium puis Groupe.</p>
+  <p class="note"><a href="index.html" style="color:#ffb14e">Découvrir Moto Dash Service</a></p>
+</main>
+<script>
+"use strict";
+var params = new URLSearchParams(window.location.search);
+var code = (params.get("code") || "").trim().toUpperCase();
+var message = document.getElementById("message");
+var openApp = document.getElementById("openApp");
+
+if (/^[A-Z0-9-]{4,64}$/.test(code)) {
+  var deepLink = "motodash://groupe?code=" + encodeURIComponent(code);
+  document.getElementById("code").textContent = code;
+  document.getElementById("codeCard").hidden = false;
+  openApp.href = deepLink;
+  // Tentative d'ouverture directe de l'application.
+  setTimeout(function () { window.location.href = deepLink; }, 400);
+  setTimeout(function () {
+    message.textContent = "Si l'application ne s'est pas ouverte, " +
+      "touche le bouton ci-dessous, ou installe l'application.";
+  }, 2500);
+} else {
+  message.textContent = "Lien incomplet : aucun code de groupe " +
+    "valable. Demande au chef de groupe de renvoyer l'invitation, " +
+    "ou saisis le code dans l'application.";
+  openApp.href = "motodash://groupe";
+}
+</script>
+</body>
+</html>
