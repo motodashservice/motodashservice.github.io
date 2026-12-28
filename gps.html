@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Moto Dash Service — GPS</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif;
+    background:#04101f; color:#fff; }
+  header { padding:18px 20px 6px; display:flex; flex-wrap:wrap;
+    gap:12px; align-items:center; justify-content:space-between; }
+  h1 { margin:0; color:#ff6a00; font-style:italic; font-size:30px; }
+  .sub { color:#b9d2ec; margin:4px 20px 14px; font-size:16px; }
+  main { padding:0 20px 24px; }
+  .card { background:#08203a; border:2px solid #1f5fa8;
+    border-radius:16px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-weight:bold; margin:10px 0 6px; }
+  input, select { width:100%; padding:12px; font-size:17px;
+    border-radius:10px; border:2px solid #1f5fa8;
+    background:#04101f; color:#fff; }
+  button { width:100%; min-height:52px; margin-top:10px;
+    border:0; border-radius:10px; background:#ff6a00; color:#fff;
+    font-size:17px; font-weight:bold; font-style:italic;
+    cursor:pointer; }
+  button.secondary { background:#1f5fa8; }
+  button.danger { background:#e10600; }
+  button:disabled { background:#35506e; cursor:wait; }
+  #map { height:520px; border-radius:14px; border:2px solid #1f5fa8; }
+  .grid { display:grid; grid-template-columns:1fr 380px; gap:14px; }
+  @media (max-width: 900px) { .grid { grid-template-columns:1fr; }
+    #map { height:420px; } }
+  .point { display:flex; gap:8px; align-items:center;
+    padding:8px 0; border-bottom:1px solid #1f5fa8; }
+  .num { flex:0 0 30px; height:30px; border-radius:50%;
+    background:#ff6a00; text-align:center; line-height:30px;
+    font-weight:bold; }
+  .point span { flex:1; }
+  .point button { width:auto; min-height:40px; margin:0;
+    padding:0 14px; background:#e10600; font-size:14px; }
+  #status { min-height:24px; font-weight:bold; margin-top:10px; }
+  .err { color:#ff5a5a; } .ok { color:#35e065; }
+  #shareCode { font-size:24px; font-weight:bold; color:#35e065; user-select:all; -webkit-user-select:all; }
+  .note { color:#b9d2ec; font-size:14px; line-height:20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Moto Dash Service — GPS</h1>
+  <select id="lang" aria-label="Language" style="width:auto">
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+    <option value="es">Español</option>
+    <option value="it">Italiano</option>
+    <option value="de">Deutsch</option>
+    <option value="pt">Português</option>
+  </select>
+</header>
+<p class="sub" id="subtitle"></p>
+<main>
+  <section class="card" id="loginCard">
+    <label for="leaderCode" id="leaderCodeLabel"></label>
+    <input id="leaderCode" autocomplete="off" spellcheck="false">
+    <button id="loginBtn"></button>
+    <p class="note" id="loginNote"></p>
+  </section>
+
+  <section id="creator" hidden>
+    <div class="grid">
+      <div class="card">
+        <div id="map"></div>
+        <p class="note" id="mapNote"></p>
+      </div>
+      <div>
+        <div class="card">
+          <label for="routeName" id="routeNameLabel"></label>
+          <input id="routeName">
+          <label for="address" id="addressLabel"></label>
+          <input id="address">
+          <button id="addAddressBtn"></button>
+          <p id="pointsCount"></p>
+          <div id="points"></div>
+          <button id="clearBtn" class="danger"></button>
+        </div>
+        <div class="card">
+          <p id="distance"></p>
+          <button id="createCodeBtn"></button>
+          <p id="shareCode"></p>
+          <button id="copyBtn" class="secondary" hidden></button>
+          <button id="downloadBtn" class="secondary"></button>
+          <p class="note" id="shareNote"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <p id="status" role="status"></p>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+// Premium 142, demande Carlos : page GPS du site, sur PC,
+// chef Groupe Plus seulement (code chef prive genere dans
+// l'application), seulement le GPS et les points, aucun
+// motard du groupe sur cette page. Le chef cree un GPX a
+// plusieurs points puis partage avec un code GPX ; les
+// membres tapent ce code dans l'application.
+// Meme projet Firebase gratuit que l'application : cle Web
+// publique (authentification anonyme seulement).
+var API_KEY = "AIzaSyB4FWWy3R4SRoHYLzHUb5c67x5yQG0kpwY";
+var DB_URL = "https://moto-dash-service-default-rtdb.europe-west1.firebasedatabase.app";
+
+var TEXTS = {
+  fr: { subtitle:"Créer un parcours GPX à plusieurs points, puis le partager avec un code.",
+    leaderCode:"Code chef (généré dans l'application, Groupe Plus)",
+    login:"Ouvrir le créateur GPS",
+    loginNote:"Code généré par le chef dans l’application : valable 10 minutes, une seule fois. Partage seulement le code GPX créé ici.",
+    mapNote:"Clique sur la carte pour ajouter un point, ou tape une adresse. Glisse un point pour le déplacer.",
+    routeName:"Nom du parcours", address:"Adresse du point",
+    addPoint:"Ajouter le point", points:"{n} point(s)",
+    remove:"Retirer", clear:"Effacer les points",
+    distance:"Distance : {dist}", createCode:"Créer le code de partage",
+    shareCode:"Code de partage GPX : {code}", copy:"Copier le code",
+    download:"Télécharger le fichier GPX",
+    shareNote:"Les membres tapent ce code dans l'application, Recevoir le GPX, et reçoivent le parcours.",
+    need2:"Ajoute au moins 2 points.", notFound:"Adresse introuvable.",
+    denied:"Code chef refusé.", error:"Ça n'a pas marché. Vérifie la connexion et réessaie.",
+    sending:"Envoi…", copied:"Code copié.", point:"Point {n}" },
+  en: { subtitle:"Create a GPX route with several points, then share it with a code.",
+    leaderCode:"Leader code (generated in the app, Group Plus)",
+    login:"Open the GPS creator",
+    loginNote:"Private code for the leader only. Do not share it: share only the GPX code created here.",
+    mapNote:"Click the map to add a point, or type an address. Drag a point to move it.",
+    routeName:"Route name", address:"Point address",
+    addPoint:"Add the point", points:"{n} point(s)",
+    remove:"Remove", clear:"Clear the points",
+    distance:"Distance: {dist}", createCode:"Create the share code",
+    shareCode:"GPX share code: {code}", copy:"Copy the code",
+    download:"Download the GPX file",
+    shareNote:"Members type this code in the app, Receive the GPX, and receive the route.",
+    need2:"Add at least 2 points.", notFound:"Address not found.",
+    denied:"Leader code refused.", error:"It did not work. Check the connection and try again.",
+    sending:"Sending…", copied:"Code copied.", point:"Point {n}" },
+  es: { subtitle:"Crear una ruta GPX con varios puntos y compartirla con un código.",
+    leaderCode:"Código de jefe (generado en la aplicación, Grupo Plus)",
+    login:"Abrir el creador GPS",
+    loginNote:"Código privado solo para el jefe. No lo compartas: comparte solo el código GPX creado aquí.",
+    mapNote:"Haz clic en el mapa para añadir un punto, o escribe una dirección. Arrastra un punto para moverlo.",
+    routeName:"Nombre de la ruta", address:"Dirección del punto",
+    addPoint:"Añadir el punto", points:"{n} punto(s)",
+    remove:"Quitar", clear:"Borrar los puntos",
+    distance:"Distancia: {dist}", createCode:"Crear el código para compartir",
+    shareCode:"Código GPX para compartir: {code}", copy:"Copiar el código",
+    download:"Descargar el archivo GPX",
+    shareNote:"Los miembros escriben este código en la aplicación, Recibir el GPX, y reciben la ruta.",
+    need2:"Añade al menos 2 puntos.", notFound:"Dirección no encontrada.",
+    denied:"Código de jefe rechazado.", error:"No ha funcionado. Revisa la conexión e inténtalo otra vez.",
+    sending:"Enviando…", copied:"Código copiado.", point:"Punto {n}" },
+  it: { subtitle:"Creare un percorso GPX con più punti, poi condividerlo con un codice.",
+    leaderCode:"Codice capo (generato nell'applicazione, Gruppo Plus)",
+    login:"Apri il creatore GPS",
+    loginNote:"Codice privato solo per il capo. Non condividerlo: condividi solo il codice GPX creato qui.",
+    mapNote:"Clicca sulla mappa per aggiungere un punto, o scrivi un indirizzo. Trascina un punto per spostarlo.",
+    routeName:"Nome del percorso", address:"Indirizzo del punto",
+    addPoint:"Aggiungi il punto", points:"{n} punto/i",
+    remove:"Togli", clear:"Cancella i punti",
+    distance:"Distanza: {dist}", createCode:"Crea il codice di condivisione",
+    shareCode:"Codice GPX da condividere: {code}", copy:"Copia il codice",
+    download:"Scarica il file GPX",
+    shareNote:"I membri scrivono questo codice nell'applicazione, Ricevi il GPX, e ricevono il percorso.",
+    need2:"Aggiungi almeno 2 punti.", notFound:"Indirizzo non trovato.",
+    denied:"Codice capo rifiutato.", error:"Non ha funzionato. Controlla la connessione e riprova.",
+    sending:"Invio…", copied:"Codice copiato.", point:"Punto {n}" },
+  de: { subtitle:"GPX-Strecke mit mehreren Punkten erstellen und per Code teilen.",
+    leaderCode:"Leitercode (in der App erzeugt, Gruppe Plus)",
+    login:"GPS-Ersteller öffnen",
+    loginNote:"Privater Code nur für den Leiter. Nicht teilen: nur den hier erstellten GPX-Code teilen.",
+    mapNote:"Auf die Karte klicken, um einen Punkt hinzuzufügen, oder Adresse tippen. Punkt ziehen zum Verschieben.",
+    routeName:"Streckenname", address:"Punktadresse",
+    addPoint:"Punkt hinzufügen", points:"{n} Punkt(e)",
+    remove:"Entfernen", clear:"Punkte löschen",
+    distance:"Distanz: {dist}", createCode:"Teilcode erstellen",
+    shareCode:"GPX-Teilcode: {code}", copy:"Code kopieren",
+    download:"GPX-Datei herunterladen",
+    shareNote:"Mitglieder tippen diesen Code in der App, GPX erhalten, und erhalten die Strecke.",
+    need2:"Mindestens 2 Punkte hinzufügen.", notFound:"Adresse nicht gefunden.",
+    denied:"Leitercode abgelehnt.", error:"Hat nicht geklappt. Verbindung prüfen und erneut versuchen.",
+    sending:"Senden…", copied:"Code kopiert.", point:"Punkt {n}" },
+  pt: { subtitle:"Criar um percurso GPX com vários pontos e partilhá-lo com um código.",
+    leaderCode:"Código de chefe (gerado na aplicação, Grupo Plus)",
+    login:"Abrir o criador GPS",
+    loginNote:"Código privado só para o chefe. Não o partilhes: partilha só o código GPX criado aqui.",
+    mapNote:"Clica no mapa para adicionar um ponto, ou escreve uma morada. Arrasta um ponto para o mover.",
+    routeName:"Nome do percurso", address:"Morada do ponto",
+    addPoint:"Adicionar o ponto", points:"{n} ponto(s)",
+    remove:"Retirar", clear:"Apagar os pontos",
+    distance:"Distância: {dist}", createCode:"Criar o código de partilha",
+    shareCode:"Código GPX de partilha: {code}", copy:"Copiar o código",
+    download:"Descarregar o ficheiro GPX",
+    shareNote:"Os membros escrevem este código na aplicação, Receber o GPX, e recebem o percurso.",
+    need2:"Adiciona pelo menos 2 pontos.", notFound:"Morada não encontrada.",
+    denied:"Código de chefe recusado.", error:"Não funcionou. Verifica a ligação e tenta outra vez.",
+    sending:"A enviar…", copied:"Código copiado.", point:"Ponto {n}" }
+};
+
+var lang = (navigator.language || "fr").slice(0, 2).toLowerCase();
+if (!TEXTS[lang]) lang = "fr";
+var langEl = document.getElementById("lang");
+langEl.value = lang;
+function t(key) { return TEXTS[lang][key] || TEXTS.fr[key] || key; }
+function setStatus(text, isError) {
+  var el = document.getElementById("status");
+  el.textContent = text || "";
+  el.className = isError ? "err" : "ok";
+}
+function applyTexts() {
+  document.documentElement.lang = lang;
+  document.getElementById("subtitle").textContent = t("subtitle");
+  document.getElementById("leaderCodeLabel").textContent = t("leaderCode");
+  document.getElementById("loginBtn").textContent = t("login");
+  document.getElementById("loginNote").textContent = t("loginNote");
+  document.getElementById("mapNote").textContent = t("mapNote");
+  document.getElementById("routeNameLabel").textContent = t("routeName");
+  document.getElementById("addressLabel").textContent = t("address");
+  document.getElementById("addAddressBtn").textContent = t("addPoint");
+  document.getElementById("clearBtn").textContent = t("clear");
+  document.getElementById("createCodeBtn").textContent = t("createCode");
+  document.getElementById("copyBtn").textContent = t("copy");
+  document.getElementById("downloadBtn").textContent = t("download");
+  document.getElementById("shareNote").textContent = t("shareNote");
+  renderPoints();
+}
+langEl.addEventListener("change", function () {
+  lang = langEl.value; applyTexts();
+});
+
+var token = null, tokenExpiry = 0;
+function ensureToken() {
+  if (token && Date.now() < tokenExpiry) return Promise.resolve(token);
+  return fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" +
+      encodeURIComponent(API_KEY), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ returnSecureToken: true })
+    }).then(function (r) {
+      if (!r.ok) throw new Error("auth");
+      return r.json();
+    }).then(function (json) {
+      token = json.idToken;
+      var expiresIn = parseInt(json.expiresIn, 10) || 3600;
+      tokenExpiry = Date.now() + Math.max(60, expiresIn - 60) * 1000;
+      return token;
+    });
+}
+function dbRequest(method, path, body) {
+  return ensureToken().then(function (tk) {
+    return fetch(DB_URL + "/" + path + ".json?auth=" +
+        encodeURIComponent(tk), {
+        method: method,
+        headers: { "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined
+      });
+  }).then(function (r) {
+    if (!r.ok) throw new Error("db " + r.status);
+    return r.json();
+  });
+}
+
+var points = [];       // {lat, lon, name}
+var markers = [];
+var routeLine = null;
+var routeGeometry = []; // [[lat, lon], ...] suivant les routes
+var map = null;
+var shareCode = "";
+
+function initMap() {
+  if (map || typeof L === "undefined") return;
+  map = L.map("map").setView([47.4784, -0.5632], 10);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap"
+  }).addTo(map);
+  map.on("click", function (e) {
+    addPoint(e.latlng.lat, e.latlng.lng,
+      e.latlng.lat.toFixed(5) + ", " + e.latlng.lng.toFixed(5));
+  });
+}
+
+function haversineM(a, b) {
+  var rad = Math.PI / 180;
+  var dLat = (b[0] - a[0]) * rad, dLon = (b[1] - a[1]) * rad;
+  var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(a[0] * rad) * Math.cos(b[0] * rad) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 6371000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+function formatDistance(m) {
+  if (m < 1000) return Math.round(m) + " m";
+  return (m / 1000).toFixed(1).replace(".", lang === "en" ? "." : ",") + " km";
+}
+
+function renderPoints() {
+  document.getElementById("pointsCount").textContent =
+    t("points").replace("{n}", points.length);
+  var box = document.getElementById("points");
+  box.innerHTML = "";
+  points.forEach(function (point, index) {
+    var row = document.createElement("div");
+    row.className = "point";
+    var num = document.createElement("div");
+    num.className = "num"; num.textContent = index + 1;
+    var label = document.createElement("span");
+    label.textContent = t("point").replace("{n}", index + 1) +
+      " : " + point.name;
+    var btn = document.createElement("button");
+    btn.textContent = t("remove");
+    btn.addEventListener("click", function () {
+      points.splice(index, 1); refreshRoute();
+    });
+    row.appendChild(num); row.appendChild(label);
+    row.appendChild(btn); box.appendChild(row);
+  });
+  if (map) {
+    markers.forEach(function (m) { map.removeLayer(m); });
+    markers = points.map(function (point, index) {
+      var marker = L.marker([point.lat, point.lon],
+        { draggable: true }).addTo(map);
+      marker.bindTooltip(String(index + 1), { permanent: true });
+      marker.on("dragend", function () {
+        var ll = marker.getLatLng();
+        points[index].lat = ll.lat; points[index].lon = ll.lng;
+        refreshRoute();
+      });
+      return marker;
+    });
+    if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+    if (routeGeometry.length >= 2) {
+      routeLine = L.polyline(routeGeometry,
+        { color: "#ff6a00", weight: 5 }).addTo(map);
+    }
+  }
+  var total = 0;
+  for (var i = 1; i < routeGeometry.length; i++) {
+    total += haversineM(routeGeometry[i - 1], routeGeometry[i]);
+  }
+  document.getElementById("distance").textContent =
+    points.length >= 2 ?
+      t("distance").replace("{dist}", formatDistance(total)) : "";
+}
+
+function refreshRoute() {
+  routeGeometry = points.map(function (p) { return [p.lat, p.lon]; });
+  renderPoints();
+  if (points.length < 2) return;
+  var coords = points.map(function (p) {
+    return p.lon + "," + p.lat;
+  }).join(";");
+  fetch("https://router.project-osrm.org/route/v1/driving/" +
+      coords + "?overview=full&geometries=geojson")
+    .then(function (r) { return r.json(); })
+    .then(function (json) {
+      var route = json.routes && json.routes[0];
+      if (route && route.geometry &&
+          route.geometry.coordinates.length >= 2) {
+        routeGeometry = route.geometry.coordinates.map(
+          function (c) { return [c[1], c[0]]; });
+        renderPoints();
+      }
+    }).catch(function () { /* trace directe gardee */ });
+}
+
+function addPoint(lat, lon, name) {
+  points.push({ lat: lat, lon: lon, name: name });
+  shareCode = "";
+  document.getElementById("shareCode").textContent = "";
+  document.getElementById("copyBtn").hidden = true;
+  refreshRoute();
+  if (map) map.panTo([lat, lon]);
+}
+
+document.getElementById("addAddressBtn")
+  .addEventListener("click", function () {
+    var address = document.getElementById("address").value.trim();
+    if (!address) return;
+    setStatus(t("sending"), false);
+    var photonLang = ["fr", "en", "de"].indexOf(lang) >= 0 ?
+      lang : "default";
+    fetch("https://photon.komoot.io/api/?q=" +
+        encodeURIComponent(address) + "&limit=1&lang=" + photonLang)
+      .then(function (r) { return r.json(); })
+      .then(function (json) {
+        var feature = json.features && json.features[0];
+        if (!feature) throw new Error("notfound");
+        var c = feature.geometry.coordinates;
+        document.getElementById("address").value = "";
+        setStatus("", false);
+        addPoint(c[1], c[0], address);
+      })
+      .catch(function () { setStatus(t("notFound"), true); });
+  });
+
+document.getElementById("clearBtn")
+  .addEventListener("click", function () {
+    points = []; shareCode = "";
+    document.getElementById("shareCode").textContent = "";
+    document.getElementById("copyBtn").hidden = true;
+    refreshRoute();
+  });
+
+function newCode(length) {
+  var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  var out = "";
+  var values = new Uint32Array(length);
+  window.crypto.getRandomValues(values);
+  for (var i = 0; i < length; i++) {
+    out += alphabet[values[i] % alphabet.length];
+  }
+  return out;
+}
+
+function gpxBody() {
+  var chunks = {};
+  var route = routeGeometry.length >= 2 ? routeGeometry :
+    points.map(function (p) { return [p.lat, p.lon]; });
+  for (var i = 0; i < route.length; i += 150) {
+    chunks["c" + (i / 150)] = route.slice(i, i + 150)
+      .map(function (p) {
+        return p[0].toFixed(6) + "," + p[1].toFixed(6);
+      }).join(";");
+  }
+  var waypoints = {};
+  points.forEach(function (point, index) {
+    waypoints["p" + index] = {
+      lat: point.lat, lon: point.lon,
+      name: point.name.slice(0, 120)
+    };
+  });
+  return {
+    name: (document.getElementById("routeName").value.trim() ||
+      "Moto Dash Service").slice(0, 80),
+    updatedAt: Date.now(),
+    leaderId: "site-gps",
+    chunks: chunks,
+    waypoints: waypoints
+  };
+}
+
+document.getElementById("createCodeBtn")
+  .addEventListener("click", function () {
+    if (points.length < 2) { setStatus(t("need2"), true); return; }
+    var btn = document.getElementById("createCodeBtn");
+    btn.disabled = true;
+    setStatus(t("sending"), false);
+    var attempts = 0;
+    function attempt() {
+      attempts++;
+      var code = newCode(8);
+      return dbRequest("GET", "groups/gpx-" + code, null)
+        .then(function (existing) {
+          if (existing !== null) {
+            if (attempts >= 6) throw new Error("code");
+            return attempt();
+          }
+          return dbRequest("PUT", "groups/gpx-" + code, gpxBody())
+            .then(function () { return code; });
+        });
+    }
+    attempt().then(function (code) {
+      shareCode = code;
+      document.getElementById("shareCode").textContent =
+        t("shareCode").replace("{code}", code);
+      document.getElementById("copyBtn").hidden = false;
+      setStatus("", false);
+    }).catch(function () {
+      setStatus(t("error"), true);
+    }).then(function () { btn.disabled = false; });
+  });
+
+document.getElementById("copyBtn")
+  .addEventListener("click", function () {
+    if (!shareCode) return;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(shareCode).then(function () {
+        setStatus(t("copied"), false);
+      });
+    }
+  });
+
+function esc(value) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+document.getElementById("downloadBtn")
+  .addEventListener("click", function () {
+    if (points.length < 2) { setStatus(t("need2"), true); return; }
+    var name = document.getElementById("routeName").value.trim() ||
+      "Moto Dash Service";
+    var gpx = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
+      "<gpx version=\"1.1\" creator=\"Moto Dash Service\" " +
+      "xmlns=\"http://www.topografix.com/GPX/1/1\">\n" +
+      "<rte><name>" + esc(name) + "</name>\n";
+    points.forEach(function (point) {
+      gpx += "<rtept lat=\"" + point.lat.toFixed(6) +
+        "\" lon=\"" + point.lon.toFixed(6) + "\"><name>" +
+        esc(point.name) + "</name></rtept>\n";
+    });
+    gpx += "</rte>\n</gpx>\n";
+    var blob = new Blob([gpx], { type: "application/gpx+xml" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "moto-dash-service-gpx.gpx";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+document.getElementById("loginBtn")
+  .addEventListener("click", function () {
+    var code = document.getElementById("leaderCode").value
+      .trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (code.length < 6) { setStatus(t("denied"), true); return; }
+    var btn = document.getElementById("loginBtn");
+    btn.disabled = true;
+    setStatus(t("sending"), false);
+    dbRequest("GET", "groups/gpschef-" + code, null)
+      .then(function (data) {
+        // Code chef 10 minutes, une seule fois (Carlos) :
+        // expire apres 10 min, efface des la premiere
+        // entree reussie. Un vieux code partage ne sert
+        // a rien.
+        var createdAt = data && Number(data.createdAt);
+        if (data === null || !createdAt ||
+            Date.now() - createdAt > 10 * 60 * 1000 ||
+            createdAt - Date.now() > 2 * 60 * 1000) {
+          if (data !== null) {
+            dbRequest("DELETE", "groups/gpschef-" + code, null)
+              .catch(function () {});
+          }
+          setStatus(t("denied"), true);
+          return null;
+        }
+        return dbRequest("DELETE", "groups/gpschef-" + code, null)
+          .then(function () { return data; });
+      })
+      .then(function (data) {
+        if (!data) return;
+        document.getElementById("loginCard").hidden = true;
+        document.getElementById("creator").hidden = false;
+        document.getElementById("leaderCode").value = "";
+        setStatus("", false);
+        initMap();
+        if (map) setTimeout(function () {
+          map.invalidateSize();
+        }, 100);
+        renderPoints();
+      })
+      .catch(function () { setStatus(t("error"), true); })
+      .then(function () { btn.disabled = false; });
+  });
+
+applyTexts();
+</script>
+</body>
+</html>
