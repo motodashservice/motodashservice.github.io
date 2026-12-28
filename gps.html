@@ -87,6 +87,8 @@
         <div class="card">
           <label for="routeName" id="routeNameLabel"></label>
           <input id="routeName">
+          <label for="routeMode" id="routeModeLabel">Type de parcours</label>
+          <select id="routeMode"><option value="shortest">Plus courte</option><option value="fast">Plus rapide</option><option value="winding">Sinueuse</option><option value="motorway">Autoroute</option></select>
           <label for="address" id="addressLabel"></label>
           <input id="address">
           <button id="addAddressBtn"></button>
@@ -365,6 +367,8 @@ function renderPoints() {
       t("distance").replace("{dist}", formatDistance(total)) : "";
 }
 
+var MODE_LABELS149={fr:["Type de parcours","Plus courte","Plus rapide","Sinueuse","Autoroute"],en:["Route type","Shortest","Fastest","Winding","Motorway"],es:["Tipo de ruta","Más corta","Más rápida","Con curvas","Autopista"],it:["Tipo di percorso","Più corto","Più veloce","Con curve","Autostrada"],de:["Routenart","Kürzeste","Schnellste","Kurvig","Autobahn"],pt:["Tipo de percurso","Mais curto","Mais rápido","Com curvas","Autoestrada"]};
+function applyModeLabels149(){var m=MODE_LABELS149[lang]||MODE_LABELS149.fr;document.getElementById("routeModeLabel").textContent=m[0];var s=document.getElementById("routeMode");for(var i=0;i<4;i++){s.options[i].textContent=m[i+1];}}
 function refreshRoute() {
   routeGeometry = points.map(function (p) { return [p.lat, p.lon]; });
   renderPoints();
@@ -373,10 +377,16 @@ function refreshRoute() {
     return p.lon + "," + p.lat;
   }).join(";");
   fetch("https://router.project-osrm.org/route/v1/driving/" +
-      coords + "?overview=full&geometries=geojson")
+      coords + "?overview=full&geometries=geojson&alternatives=3")
     .then(function (r) { return r.json(); })
     .then(function (json) {
-      var route = json.routes && json.routes[0];
+      var routes149 = json.routes || [];
+      var mode149 = document.getElementById("routeMode").value;
+      var route = routes149[0]; var best149 = -Infinity;
+      routes149.forEach(function(r){ if(!r.distance||!r.duration) return;
+        var pts=(r.geometry&&r.geometry.coordinates)?r.geometry.coordinates.length:0;
+        var score = mode149==="shortest" ? -r.distance : mode149==="winding" ? pts*1000/r.distance + r.duration*1000/r.distance : -r.duration;
+        if(score>best149){best149=score;route=r;} });
       if (route && route.geometry &&
           route.geometry.coordinates.length >= 2) {
         routeGeometry = route.geometry.coordinates.map(
@@ -541,21 +551,49 @@ var qrSecret = "";
 var qrCreatedAt = 0;
 var qrTimer = null;
 var qrOpened = false;
+var qrStarting = false;
 
 function stopQrPolling() {
   if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
 }
-function deleteQrSession() {
+// Premium 148 : fermeture reelle de la session QR.
+// Apres usage, expiration, nouveau QR ou fermeture de
+// la page, la session est effacee du serveur, avec
+// reessais : aucune session orpheline. keepalive pour
+// que l'effacement parte meme quand la page se ferme.
+function deleteQrSessionId(id, keepalive, attempt) {
+  if (!id) return;
+  attempt = attempt || 0;
+  function retry() {
+    if (attempt < 3 && !keepalive) {
+      setTimeout(function () {
+        deleteQrSessionId(id, false, attempt + 1);
+      }, 1000 * (attempt + 1));
+    }
+  }
+  if (keepalive && token) {
+    fetch(DB_URL + "/groups/gpsqr-" + id +
+        ".json?auth=" + encodeURIComponent(token), {
+        method: "DELETE", keepalive: true
+      }).catch(function () {});
+    return;
+  }
+  dbRequest("DELETE", "groups/gpsqr-" + id, null)
+    .catch(retry);
+}
+function deleteQrSession(keepalive) {
   if (!qrSessionId) return;
   var id = qrSessionId;
-  dbRequest("DELETE", "groups/gpsqr-" + id, null)
-    .catch(function () {});
+  qrSessionId = "";
+  qrSecret = "";
+  deleteQrSessionId(id, keepalive, 0);
 }
 function openCreator() {
   if (qrOpened) return;
   qrOpened = true;
   stopQrPolling();
-  deleteQrSession();
+  // Session fermee des l'usage, une seule fois.
+  deleteQrSession(false);
   document.getElementById("loginCard").hidden = true;
   document.getElementById("creator").hidden = false;
   setStatus("", false);
@@ -567,60 +605,90 @@ function openCreator() {
 }
 function pollQrSession() {
   if (qrOpened || !qrSessionId) return;
+  // Session capturee : une reponse en retard pour un
+  // ancien QR ne doit jamais ouvrir le createur.
+  var id = qrSessionId;
+  var secret = qrSecret;
   if (Date.now() - qrCreatedAt > 5 * 60 * 1000) {
+    // Expiration : ancienne session effacee, nouveau QR.
     setStatus(t("denied"), true);
     startQrSession();
     return;
   }
-  dbRequest("GET", "groups/gpsqr-" + qrSessionId, null)
+  dbRequest("GET", "groups/gpsqr-" + id, null)
     .then(function (data) {
-      if (qrOpened || !data) return;
+      if (qrOpened || qrSessionId !== id) return;
+      if (Date.now() - qrCreatedAt > 5 * 60 * 1000) return;
+      if (!data) return;
       var approvedAt = Number(data.approvedAt);
       if (data.status === "approved" &&
-          data.premium === true &&
-          data.secret === qrSecret &&
+          data.premium === true && data.leader === true && typeof data.leaderProof === "string" && data.leaderProof.length === 64 &&
+          data.secret === secret &&
           approvedAt &&
           Date.now() - approvedAt < 5 * 60 * 1000) {
         openCreator();
+      } else if (data.status === "approved") {
+        // Approuvee mais pas pour ce QR (secret ou delai) :
+        // session fermee, nouveau QR, rien d'ouvert.
+        setStatus(t("denied"), true);
+        startQrSession();
       }
     })
     .catch(function () { /* reessai au prochain tour */ });
 }
 function startQrSession() {
+  if (qrOpened || qrStarting) return;
+  // Sans QR affichable, aucune session creee sur le
+  // serveur : rien a laisser orphelin.
+  if (typeof QRCode === "undefined") {
+    document.getElementById("qrBox").textContent = t("error");
+    setStatus(t("error"), true);
+    return;
+  }
+  qrStarting = true;
   stopQrPolling();
-  deleteQrSession();
+  deleteQrSession(false);
   qrSessionId = newCode(24);
   qrSecret = newCode(32);
   qrCreatedAt = Date.now();
+  var id = qrSessionId;
   var box = document.getElementById("qrBox");
   box.innerHTML = "";
   var payload = "MDSGPS1:" + qrSessionId + ":" + qrSecret;
-  if (typeof QRCode !== "undefined") {
-    new QRCode(box, {
-      text: payload, width: 260, height: 260,
-      correctLevel: QRCode.CorrectLevel.M
-    });
-  } else {
-    box.textContent = t("error");
-  }
-  dbRequest("PUT", "groups/gpsqr-" + qrSessionId, {
+  new QRCode(box, {
+    text: payload, width: 260, height: 260,
+    correctLevel: QRCode.CorrectLevel.M
+  });
+  // Sondage demarre tout de suite : meme si la creation
+  // echoue, l'expiration a 5 minutes relancera un QR
+  // au lieu de laisser un QR mort affiche pour toujours.
+  qrTimer = setInterval(pollQrSession, 2000);
+  dbRequest("PUT", "groups/gpsqr-" + id, {
       createdAt: qrCreatedAt, status: "waiting"
     })
-    .then(function () {
-      qrTimer = setInterval(pollQrSession, 2000);
+    .catch(function () {
+      if (qrSessionId === id) setStatus(t("error"), true);
     })
-    .catch(function () { setStatus(t("error"), true); });
+    .then(function () { qrStarting = false; });
 }
 document.getElementById("loginBtn")
   .addEventListener("click", function () {
     setStatus("", false);
     startQrSession();
   });
+// Fermeture de la page : session effacee en keepalive,
+// aucune session orpheline en attente sur le serveur.
+window.addEventListener("pagehide", function () {
+  if (!qrOpened) deleteQrSession(true);
+});
 window.addEventListener("beforeunload", function () {
-  if (!qrOpened) deleteQrSession();
+  if (!qrOpened) deleteQrSession(true);
 });
 
 applyTexts();
+applyModeLabels149();
+document.getElementById("routeMode").addEventListener("change",function(){shareCode="";document.getElementById("shareCode").textContent="";document.getElementById("copyBtn").hidden=true;refreshRoute();});
+document.getElementById("lang").addEventListener("change",applyModeLabels149);
 startQrSession();
 </script>
 </body>
