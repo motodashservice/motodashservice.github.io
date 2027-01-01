@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Moto Dash Service — GPS</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -107,20 +107,21 @@
       </div>
     </div>
   </section>
-  <p class="note">Confidentialité : les adresses et points que tu saisis ici sont envoyés aux services de carte et d'itinéraire pour afficher la carte et calculer le parcours. <a href="https://motodashservice.github.io/privacy.html#confidentialite" style="color:#7db8ff">Confidentialité / Privacy / Privacidad / Privacy / Datenschutz / Privacidade</a><br>Privacy: addresses and points you enter here are sent to map and routing services to show the map and calculate the route. Privacidad: las direcciones y puntos que introduces aquí se envían a los servicios de mapas y rutas. Privacy: gli indirizzi e i punti inseriti qui sono inviati ai servizi di mappe e percorsi. Datenschutz: hier eingegebene Adressen und Punkte werden an Karten- und Routendienste gesendet. Privacidade: os endereços e pontos introduzidos aqui são enviados aos serviços de mapas e percursos.</p>
+  <p class="note">Confidentialité : les adresses et points saisis ici sont envoyés aux services de carte et d'itinéraire OpenStreetMap et associés pour afficher la carte et calculer le parcours ; le GPX créé après scan du QR par un compte Groupe Plus passe par Firebase (Google) et expire après 30 jours. <a href="https://motodashservice.github.io/privacy.html#confidentialite" style="color:#7db8ff">Confidentialité / Privacy / Privacidad / Privacy / Datenschutz / Privacidade</a><br>Privacy: addresses and points entered here are sent to OpenStreetMap and related map and routing services; a GPX created after a Groupe Plus account scans the QR goes through Firebase (Google) and expires after 30 days. Privacidad: las direcciones y puntos se envían a OpenStreetMap y servicios asociados; un GPX creado tras escanear el QR una cuenta Groupe Plus pasa por Firebase (Google) y caduca tras 30 días. Privacy: indirizzi e punti sono inviati a OpenStreetMap e servizi associati; un GPX creato dopo la scansione QR da un account Groupe Plus passa da Firebase (Google) e scade dopo 30 giorni. Datenschutz: Adressen und Punkte werden an OpenStreetMap und zugehörige Dienste gesendet; ein GPX nach QR-Scan durch ein Groupe-Plus-Konto läuft über Firebase (Google) und läuft nach 30 Tagen ab. Privacidade: moradas e pontos são enviados para OpenStreetMap e serviços associados; um GPX criado após leitura do QR por uma conta Groupe Plus passa pelo Firebase (Google) e expira após 30 dias.</p>
+  <p class="note">Bibliothèques de la page : Leaflet (carte) depuis unpkg et QRCode (QR Groupe Plus) depuis cdnjs, chargées avec un contrôle d'intégrité qui fait refuser par le navigateur un fichier modifié ; ces services reçoivent l'adresse IP de ta connexion et des informations techniques nécessaires à la réponse.<br>Page libraries: Leaflet (map) from unpkg and QRCode (Groupe Plus QR) from cdnjs, loaded with an integrity check that makes the browser refuse a modified file; those services receive your connection IP address and technical information needed to reply.<br>Bibliotecas de la página: Leaflet (mapa) desde unpkg y QRCode (QR Groupe Plus) desde cdnjs, cargadas con un control de integridad que hace que el navegador rechace un archivo modificado; esos servicios reciben la dirección IP de tu conexión e información técnica necesaria para responder.<br>Librerie della pagina: Leaflet (mappa) da unpkg e QRCode (QR Groupe Plus) da cdnjs, caricate con un controllo di integrità che fa rifiutare al browser un file modificato; questi servizi ricevono l'indirizzo IP della connessione e informazioni tecniche necessarie per rispondere.<br>Seiten-Bibliotheken: Leaflet (Karte) von unpkg und QRCode (Groupe-Plus-QR) von cdnjs, mit einer Integritätsprüfung geladen, durch die der Browser eine veränderte Datei ablehnt; diese Dienste erhalten die IP-Adresse deiner Verbindung und technische Informationen für die Antwort.<br>Bibliotecas da página: Leaflet (mapa) de unpkg e QRCode (QR Groupe Plus) de cdnjs, carregadas com um controlo de integridade que faz o navegador recusar um ficheiro modificado; esses serviços recebem o endereço IP da ligação e informações técnicas necessárias para responder.</p>
   <p id="status" role="status"></p>
 </main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 "use strict";
 // Premium 146 QR, demande Carlos : page GPS du site, sur
-// PC, chef Groupe Plus seulement : le PC affiche un QR de
-// session ephemere, le chef le scanne dans l'application
+// PC, compte Groupe Plus seulement : le PC affiche un QR de
+// session ephemere, le compte Groupe Plus le scanne dans l'application
 // (Groupe Plus seulement, Pro et gratuit refuses), le
 // createur s'ouvre tout seul sur ce PC. Aucun code a
 // taper ni a partager. Seulement le GPS et les points, aucun
-// motard du groupe sur cette page. Le chef cree un GPX a
+// motard du groupe sur cette page. Le compte Groupe Plus cree un GPX a
 // plusieurs points puis partage avec un code GPX ; les
 // membres tapent ce code dans l'application.
 // Meme projet Firebase gratuit que l'application : cle Web
@@ -129,10 +130,10 @@ var API_KEY = "AIzaSyB4FWWy3R4SRoHYLzHUb5c67x5yQG0kpwY";
 var DB_URL = "https://moto-dash-service-default-rtdb.europe-west1.firebasedatabase.app";
 
 var TEXTS = {
-  fr: { tab:"Créer un GPX", explain:"1) Ouvre cette page sur ton PC : un QR code s’affiche. 2) Dans l’application, Groupe Plus seulement : Créer un groupe, Créer un GPX, Scanner le QR du PC. 3) Le créateur s’ouvre ici tout seul, ajoute tes points puis crée le code de partage. Pro et gratuit ne peuvent pas scanner. Rien à taper, rien à partager. Pour modifier plus tard, rescanne le nouveau QR.", subtitle:"Créer un parcours GPX à plusieurs points, puis le partager avec un code.",
+  fr: { tab:"Créer un GPX", explain:"1) Ouvre cette page sur ton PC : un QR code s’affiche. 2) Dans l’application, Groupe Plus seulement : Créer un GPX, Scanner le QR du PC. 3) Le créateur s’ouvre ici tout seul, ajoute tes points puis crée le code de partage. Pro et gratuit ne peuvent pas scanner. Rien à taper, rien à partager. Pour modifier plus tard, rescanne le nouveau QR.", subtitle:"Créer un parcours GPX à plusieurs points, puis le partager avec un code.",
     leaderCode:"Scanne ce QR code avec l'application, Groupe Plus seulement",
     login:"Afficher un nouveau QR code",
-    loginNote:"Dans l’application : Groupe Plus, Créer un groupe, Créer un GPX, Scanner le QR du PC. Le créateur s’ouvre tout seul ici. QR valable 5 minutes, une seule fois. Pour modifier plus tard, rescanne le nouveau QR. Partage seulement le code GPX créé ici.",
+    loginNote:"Dans l’application : Groupe Plus, Créer un GPX, Scanner le QR du PC. Le créateur s’ouvre tout seul ici. QR valable 5 minutes, une seule fois. Pour modifier plus tard, rescanne le nouveau QR. Partage seulement le code GPX créé ici.",
     mapNote:"Clique sur la carte pour ajouter un point, ou tape une adresse. Glisse un point pour le déplacer.",
     routeName:"Nom du parcours", address:"Adresse du point",
     addPoint:"Ajouter le point", points:"{n} point(s)",
@@ -140,14 +141,14 @@ var TEXTS = {
     distance:"Distance : {dist}", createCode:"Créer le code de partage",
     shareCode:"Code de partage GPX : {code}", copy:"Copier le code",
     download:"Télécharger le fichier GPX",
-    shareNote:"Les membres tapent ce code dans l'application, Recevoir le GPX, et reçoivent le parcours.",
+    shareNote:"Le motard qui a reçu ce code le tape dans l'application, Recevoir le GPX, et reçoivent le parcours.",
     need2:"Ajoute au moins 2 points.", notFound:"Adresse introuvable.",
     denied:"QR expiré, nouveau QR affiché. Scanne-le avec l’application Groupe Plus.", error:"Ça n'a pas marché. Vérifie la connexion et réessaie.",
     sending:"Envoi…", copied:"Code copié.", point:"Point {n}" },
-  en: { tab:"Create a GPX", explain:"1) Open this page on your computer: a QR code is shown. 2) In the app, Group Plus only: Create a group, Create a GPX, Scan the PC QR code. 3) The creator opens here by itself; add your points, then create the share code. Pro and free cannot scan. Nothing to type or share. To edit later, scan the new QR code.", subtitle:"Create a GPX route with several points, then share it with a code.",
+  en: { tab:"Create a GPX", explain:"1) Open this page on your computer: a QR code is shown. 2) In the app, Group Plus only: Create a GPX, Scan the PC QR code. 3) The creator opens here by itself; add your points, then create the share code. Pro and free cannot scan. Nothing to type or share. To edit later, scan the new QR code.", subtitle:"Create a GPX route with several points, then share it with a code.",
     leaderCode:"Scan this QR code with the app, Group Plus only",
     login:"Show a new QR code",
-    loginNote:"In the app: Group Plus, Create a group, Create a GPX, Scan the PC QR code. The creator opens here by itself. QR valid 5 minutes, once only. To edit later, scan the new QR. Share only the GPX code created here.",
+    loginNote:"In the app: Group Plus, Create a GPX, Scan the PC QR code. The creator opens here by itself. QR valid 5 minutes, once only. To edit later, scan the new QR. Share only the GPX code created here.",
     mapNote:"Click the map to add a point, or type an address. Drag a point to move it.",
     routeName:"Route name", address:"Point address",
     addPoint:"Add the point", points:"{n} point(s)",
@@ -155,14 +156,14 @@ var TEXTS = {
     distance:"Distance: {dist}", createCode:"Create the share code",
     shareCode:"GPX share code: {code}", copy:"Copy the code",
     download:"Download the GPX file",
-    shareNote:"Members type this code in the app, Receive the GPX, and receive the route.",
+    shareNote:"The rider who received this code types it in the app, Receive the GPX, and receive the route.",
     need2:"Add at least 2 points.", notFound:"Address not found.",
     denied:"QR expired, new QR shown. Scan it with the Group Plus app.", error:"It did not work. Check the connection and try again.",
     sending:"Sending…", copied:"Code copied.", point:"Point {n}" },
-  es: { tab:"Crear un GPX", explain:"1) Abre esta página en tu ordenador: se muestra un QR. 2) En la aplicación, solo Grupo Plus: Crear un grupo, Crear un GPX, Escanear el QR del PC. 3) El creador se abre aquí solo; añade tus puntos y crea el código para compartir. Pro y gratuito no pueden escanear. Nada que escribir ni compartir. Para modificar, escanea el nuevo QR.", subtitle:"Crear una ruta GPX con varios puntos y compartirla con un código.",
+  es: { tab:"Crear un GPX", explain:"1) Abre esta página en tu ordenador: se muestra un QR. 2) En la aplicación, solo Grupo Plus: Crear un GPX, Escanear el QR del PC. 3) El creador se abre aquí solo; añade tus puntos y crea el código para compartir. Pro y gratuito no pueden escanear. Nada que escribir ni compartir. Para modificar, escanea el nuevo QR.", subtitle:"Crear una ruta GPX con varios puntos y compartirla con un código.",
     leaderCode:"Escanea este QR con la aplicación, solo Grupo Plus",
     login:"Mostrar un nuevo QR",
-    loginNote:"En la aplicación: Grupo Plus, Crear un grupo, Crear un GPX, Escanear el QR del PC. El creador se abre solo aquí. QR válido 5 minutos, una sola vez. Para modificar, escanea el nuevo QR. Comparte solo el código GPX creado aquí.",
+    loginNote:"En la aplicación: Grupo Plus, Crear un GPX, Escanear el QR del PC. El creador se abre solo aquí. QR válido 5 minutos, una sola vez. Para modificar, escanea el nuevo QR. Comparte solo el código GPX creado aquí.",
     mapNote:"Haz clic en el mapa para añadir un punto, o escribe una dirección. Arrastra un punto para moverlo.",
     routeName:"Nombre de la ruta", address:"Dirección del punto",
     addPoint:"Añadir el punto", points:"{n} punto(s)",
@@ -170,14 +171,14 @@ var TEXTS = {
     distance:"Distancia: {dist}", createCode:"Crear el código para compartir",
     shareCode:"Código GPX para compartir: {code}", copy:"Copiar el código",
     download:"Descargar el archivo GPX",
-    shareNote:"Los miembros escriben este código en la aplicación, Recibir el GPX, y reciben la ruta.",
+    shareNote:"El motero que recibió este código lo escribe en la aplicación, Recibir el GPX, y reciben la ruta.",
     need2:"Añade al menos 2 puntos.", notFound:"Dirección no encontrada.",
     denied:"QR caducado, nuevo QR mostrado. Escanéalo con la aplicación Grupo Plus.", error:"No ha funcionado. Revisa la conexión e inténtalo otra vez.",
     sending:"Enviando…", copied:"Código copiado.", point:"Punto {n}" },
-  it: { tab:"Creare un GPX", explain:"1) Apri questa pagina sul computer: viene mostrato un QR. 2) Nell’applicazione, solo Gruppo Plus: Creare un gruppo, Creare un GPX, Scansiona il QR del PC. 3) Il creatore si apre qui da solo; aggiungi i punti, poi crea il codice di condivisione. Pro e gratuito non possono scansionare. Niente da scrivere o condividere. Per modificare, scansiona il nuovo QR.", subtitle:"Creare un percorso GPX con più punti, poi condividerlo con un codice.",
+  it: { tab:"Creare un GPX", explain:"1) Apri questa pagina sul computer: viene mostrato un QR. 2) Nell’applicazione, solo Gruppo Plus: Creare un GPX, Scansiona il QR del PC. 3) Il creatore si apre qui da solo; aggiungi i punti, poi crea il codice di condivisione. Pro e gratuito non possono scansionare. Niente da scrivere o condividere. Per modificare, scansiona il nuovo QR.", subtitle:"Creare un percorso GPX con più punti, poi condividerlo con un codice.",
     leaderCode:"Scansiona questo QR con l'applicazione, solo Gruppo Plus",
     login:"Mostra un nuovo QR",
-    loginNote:"Nell'applicazione: Gruppo Plus, Creare un gruppo, Creare un GPX, Scansiona il QR del PC. Il creatore si apre da solo qui. QR valido 5 minuti, una sola volta. Per modificare, scansiona il nuovo QR. Condividi solo il codice GPX creato qui.",
+    loginNote:"Nell'applicazione: Gruppo Plus, Creare un GPX, Scansiona il QR del PC. Il creatore si apre da solo qui. QR valido 5 minuti, una sola volta. Per modificare, scansiona il nuovo QR. Condividi solo il codice GPX creato qui.",
     mapNote:"Clicca sulla mappa per aggiungere un punto, o scrivi un indirizzo. Trascina un punto per spostarlo.",
     routeName:"Nome del percorso", address:"Indirizzo del punto",
     addPoint:"Aggiungi il punto", points:"{n} punto/i",
@@ -185,14 +186,14 @@ var TEXTS = {
     distance:"Distanza: {dist}", createCode:"Crea il codice di condivisione",
     shareCode:"Codice GPX da condividere: {code}", copy:"Copia il codice",
     download:"Scarica il file GPX",
-    shareNote:"I membri scrivono questo codice nell'applicazione, Ricevi il GPX, e ricevono il percorso.",
+    shareNote:"Il motociclista che ha ricevuto questo codice lo scrive nell'applicazione, Ricevi il GPX, e ricevono il percorso.",
     need2:"Aggiungi almeno 2 punti.", notFound:"Indirizzo non trovato.",
     denied:"QR scaduto, nuovo QR mostrato. Scansionalo con l'applicazione Gruppo Plus.", error:"Non ha funzionato. Controlla la connessione e riprova.",
     sending:"Invio…", copied:"Codice copiato.", point:"Punto {n}" },
-  de: { tab:"GPX erstellen", explain:"1) Diese Seite am Computer öffnen: Ein QR-Code wird gezeigt. 2) In der App, nur Gruppe Plus: Gruppe erstellen, GPX erstellen, PC-QR-Code scannen. 3) Der Ersteller öffnet sich hier von selbst; Punkte hinzufügen, dann Teilcode erstellen. Pro und kostenlos können nicht scannen. Nichts tippen oder teilen. Zum Ändern den neuen QR-Code scannen.", subtitle:"GPX-Strecke mit mehreren Punkten erstellen und per Code teilen.",
+  de: { tab:"GPX erstellen", explain:"1) Diese Seite am Computer öffnen: Ein QR-Code wird gezeigt. 2) In der App, nur Gruppe Plus: GPX erstellen, PC-QR-Code scannen. 3) Der Ersteller öffnet sich hier von selbst; Punkte hinzufügen, dann Teilcode erstellen. Pro und kostenlos können nicht scannen. Nichts tippen oder teilen. Zum Ändern den neuen QR-Code scannen.", subtitle:"GPX-Strecke mit mehreren Punkten erstellen und per Code teilen.",
     leaderCode:"Diesen QR-Code mit der App scannen, nur Gruppe Plus",
     login:"Neuen QR-Code zeigen",
-    loginNote:"In der App: Gruppe Plus, Gruppe erstellen, GPX erstellen, PC-QR-Code scannen. Der Ersteller öffnet sich hier von selbst. QR 5 Minuten gültig, nur einmal. Zum Ändern den neuen QR scannen. Nur den hier erstellten GPX-Code teilen.",
+    loginNote:"In der App: Gruppe Plus, GPX erstellen, PC-QR-Code scannen. Der Ersteller öffnet sich hier von selbst. QR 5 Minuten gültig, nur einmal. Zum Ändern den neuen QR scannen. Nur den hier erstellten GPX-Code teilen.",
     mapNote:"Auf die Karte klicken, um einen Punkt hinzuzufügen, oder Adresse tippen. Punkt ziehen zum Verschieben.",
     routeName:"Streckenname", address:"Punktadresse",
     addPoint:"Punkt hinzufügen", points:"{n} Punkt(e)",
@@ -200,14 +201,14 @@ var TEXTS = {
     distance:"Distanz: {dist}", createCode:"Teilcode erstellen",
     shareCode:"GPX-Teilcode: {code}", copy:"Code kopieren",
     download:"GPX-Datei herunterladen",
-    shareNote:"Mitglieder tippen diesen Code in der App, GPX erhalten, und erhalten die Strecke.",
+    shareNote:"Der Fahrer, der diesen Code erhalten hat, tippt ihn in der App, GPX erhalten, und erhalten die Strecke.",
     need2:"Mindestens 2 Punkte hinzufügen.", notFound:"Adresse nicht gefunden.",
     denied:"QR abgelaufen, neuer QR gezeigt. Mit der Gruppe-Plus-App scannen.", error:"Hat nicht geklappt. Verbindung prüfen und erneut versuchen.",
     sending:"Senden…", copied:"Code kopiert.", point:"Punkt {n}" },
-  pt: { tab:"Criar um GPX", explain:"1) Abre esta página no computador: é mostrado um QR. 2) Na aplicação, só Grupo Plus: Criar um grupo, Criar um GPX, Ler o QR do PC. 3) O criador abre aqui sozinho; adiciona os pontos e cria o código de partilha. Pro e gratuito não podem ler. Nada para escrever nem partilhar. Para modificar, lê o novo QR.", subtitle:"Criar um percurso GPX com vários pontos e partilhá-lo com um código.",
+  pt: { tab:"Criar um GPX", explain:"1) Abre esta página no computador: é mostrado um QR. 2) Na aplicação, só Grupo Plus: Criar um GPX, Ler o QR do PC. 3) O criador abre aqui sozinho; adiciona os pontos e cria o código de partilha. Pro e gratuito não podem ler. Nada para escrever nem partilhar. Para modificar, lê o novo QR.", subtitle:"Criar um percurso GPX com vários pontos e partilhá-lo com um código.",
     leaderCode:"Lê este QR com a aplicação, só Grupo Plus",
     login:"Mostrar um novo QR",
-    loginNote:"Na aplicação: Grupo Plus, Criar um grupo, Criar um GPX, Ler o QR do PC. O criador abre sozinho aqui. QR válido 5 minutos, uma só vez. Para modificar, lê o novo QR. Partilha só o código GPX criado aqui.",
+    loginNote:"Na aplicação: Grupo Plus, Criar um GPX, Ler o QR do PC. O criador abre sozinho aqui. QR válido 5 minutos, uma só vez. Para modificar, lê o novo QR. Partilha só o código GPX criado aqui.",
     mapNote:"Clica no mapa para adicionar um ponto, ou escreve uma morada. Arrasta um ponto para o mover.",
     routeName:"Nome do percurso", address:"Morada do ponto",
     addPoint:"Adicionar o ponto", points:"{n} ponto(s)",
@@ -215,7 +216,7 @@ var TEXTS = {
     distance:"Distância: {dist}", createCode:"Criar o código de partilha",
     shareCode:"Código GPX de partilha: {code}", copy:"Copiar o código",
     download:"Descarregar o ficheiro GPX",
-    shareNote:"Os membros escrevem este código na aplicação, Receber o GPX, e recebem o percurso.",
+    shareNote:"O motard que recebeu este código escreve-o na aplicação, Receber o GPX, e recebem o percurso.",
     need2:"Adiciona pelo menos 2 pontos.", notFound:"Morada não encontrada.",
     denied:"QR expirado, novo QR mostrado. Lê-o com a aplicação Grupo Plus.", error:"Não funcionou. Verifica a ligação e tenta outra vez.",
     sending:"A enviar…", copied:"Código copiado.", point:"Ponto {n}" }
@@ -254,7 +255,32 @@ langEl.addEventListener("change", function () {
   lang = langEl.value; applyTexts();
 });
 
-var token = null, tokenExpiry = 0;
+var token = null, tokenExpiry = 0, ownerUid218 = "";
+// Premium 279 : preparation App Check web, sans
+// rien casser. Aucun fournisseur web n'est
+// configure (pas de cle reCAPTCHA, aucune cle
+// inventee) : sans jeton, les demandes partent
+// comme avant, repli clair. Quand un fournisseur
+// existera, il posera window.MDS_APP_CHECK_TOKEN279
+// (chaine ou fonction rendant une chaine ou une
+// promesse) et l'en-tete officiel partira avec les
+// demandes Firebase, base et fonctions QR.
+function appCheckHeaders279(tk) {
+  var headers = {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + tk
+  };
+  var provided = window.MDS_APP_CHECK_TOKEN279;
+  var value = typeof provided === "function"
+    ? provided() : provided;
+  return Promise.resolve(value).then(function (v) {
+    if (typeof v === "string" && v &&
+        v.length <= 4096) {
+      headers["X-Firebase-AppCheck"] = v;
+    }
+    return headers;
+  }).catch(function () { return headers; });
+}
 function ensureToken() {
   if (token && Date.now() < tokenExpiry) return Promise.resolve(token);
   return fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" +
@@ -267,6 +293,7 @@ function ensureToken() {
       return r.json();
     }).then(function (json) {
       token = json.idToken;
+      ownerUid218 = json.localId || "";
       var expiresIn = parseInt(json.expiresIn, 10) || 3600;
       tokenExpiry = Date.now() + Math.max(60, expiresIn - 60) * 1000;
       return token;
@@ -274,12 +301,14 @@ function ensureToken() {
 }
 function dbRequest(method, path, body) {
   return ensureToken().then(function (tk) {
-    return fetch(DB_URL + "/" + path + ".json?auth=" +
-        encodeURIComponent(tk), {
-        method: method,
-        headers: { "Content-Type": "application/json" },
-        body: body ? JSON.stringify(body) : undefined
-      });
+    return appCheckHeaders279(tk).then(function (h) {
+      return fetch(DB_URL + "/" + path + ".json?auth=" +
+          encodeURIComponent(tk), {
+          method: method,
+          headers: h,
+          body: body ? JSON.stringify(body) : undefined
+        });
+    });
   }).then(function (r) {
     if (!r.ok) throw new Error("db " + r.status);
     return r.json();
@@ -463,11 +492,16 @@ function gpxBody() {
       name: point.name.slice(0, 120)
     };
   });
+  var now218 = Date.now();
   return {
     name: (document.getElementById("routeName").value.trim() ||
       "Moto Dash Service").slice(0, 80),
-    updatedAt: Date.now(),
-    leaderId: "site-gps",
+    securityVersion: 252,
+    createdAt: now218,
+    updatedAt: now218,
+    expiresAt: now218 + 30 * 24 * 60 * 60 * 1000,
+    ownerUid: ownerUid218,
+    creatorId: "site-gps",
     chunks: chunks,
     waypoints: waypoints
   };
@@ -482,21 +516,53 @@ document.getElementById("createCodeBtn")
     var attempts = 0;
     function attempt() {
       attempts++;
-      var code = newCode(8);
-      return dbRequest("GET", "groups/gpx-" + code, null)
-        .then(function (existing) {
-          if (existing !== null) {
-            if (attempts >= 6) throw new Error("code");
-            return attempt();
+      var code = newCode(12);
+      var body = gpxBody();
+      // Premium 245 : le navigateur n'ecrit plus le
+      // GPX lui-meme. La fonction serveur verifie
+      // l'approbation QR Groupe Plus Groupe Plus, son
+      // droit serveur en cours, cree le code une
+      // seule fois puis efface la session QR.
+      return ensureToken().then(function (tk) {
+        return appCheckHeaders279(tk);
+      }).then(function (h279) {
+        return fetch("https://europe-west1-" +
+            "moto-dash-service.cloudfunctions.net/" +
+            "createGpxFromQr245", {
+            method: "POST",
+            headers: h279,
+            body: JSON.stringify({ data: {
+              sessionId: qrSessionId,
+              secret: qrSecret,
+              code: code,
+              name: body.name,
+              chunks: body.chunks,
+              waypoints: body.waypoints
+            } })
+          });
+      }).then(function (r) {
+        return r.json().then(function (json) {
+          if (!r.ok || !json.result) {
+            var msg = json.error && json.error.message;
+            if (msg === "code_taken" && attempts < 6) {
+              return attempt();
+            }
+            throw new Error(msg || "gpx");
           }
-          return dbRequest("PUT", "groups/gpx-" + code, gpxBody())
-            .then(function () { return code; });
+          qrSessionId = "";
+          qrSecret = "";
+          qrSecretHash252 = "";
+          return json.result.code || code;
         });
+      });
     }
     attempt().then(function (code) {
       shareCode = code;
       document.getElementById("shareCode").textContent =
-        t("shareCode").replace("{code}", code);
+        t("shareCode").replace(
+          "{code}",
+          code.replace(/(.{4})(?=.)/g, "$1-")
+        );
       document.getElementById("copyBtn").hidden = false;
       setStatus("", false);
     }).catch(function () {
@@ -508,7 +574,7 @@ document.getElementById("copyBtn")
   .addEventListener("click", function () {
     if (!shareCode) return;
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareCode).then(function () {
+      navigator.clipboard.writeText(shareCode.replace(/(.{4})(?=.)/g, "$1-")).then(function () {
         setStatus(t("copied"), false);
       });
     }
@@ -543,12 +609,13 @@ document.getElementById("downloadBtn")
 
 // Premium 146 QR, demande Carlos : session ephemere.
 // Le PC cree la session (groups/gpsqr-<session>), affiche
-// le QR, attend le scan du chef Groupe Plus dans
+// le QR, attend le scan du compte Groupe Plus dans
 // l'application, puis ouvre le createur tout seul et
 // efface la session. 5 minutes, une seule fois, aucun
 // code a taper ni a partager.
 var qrSessionId = "";
 var qrSecret = "";
+var qrSecretHash252 = "";
 var qrCreatedAt = 0;
 var qrTimer = null;
 var qrOpened = false;
@@ -587,14 +654,17 @@ function deleteQrSession(keepalive) {
   var id = qrSessionId;
   qrSessionId = "";
   qrSecret = "";
+  qrSecretHash252 = "";
   deleteQrSessionId(id, keepalive, 0);
 }
 function openCreator() {
   if (qrOpened) return;
   qrOpened = true;
   stopQrPolling();
-  // Session fermee des l'usage, une seule fois.
-  deleteQrSession(false);
+  // Premium 245 : session gardee jusqu'a la creation
+  // du code GPX par la fonction serveur (usage
+  // unique), puis effacee par le serveur. Fermer la
+  // page avant efface aussi la session (pagehide).
   document.getElementById("loginCard").hidden = true;
   document.getElementById("creator").hidden = false;
   setStatus("", false);
@@ -609,25 +679,37 @@ function pollQrSession() {
   // Session capturee : une reponse en retard pour un
   // ancien QR ne doit jamais ouvrir le createur.
   var id = qrSessionId;
-  var secret = qrSecret;
-  if (Date.now() - qrCreatedAt > 5 * 60 * 1000) {
-    // Expiration : ancienne session effacee, nouveau QR.
-    setStatus(t("denied"), true);
-    startQrSession();
-    return;
-  }
-  dbRequest("GET", "groups/gpsqr-" + id, null)
-    .then(function (data) {
+  var secretHash252 = qrSecretHash252;
+  // Premium 295 : pas d'abandon avant lecture du
+  // statut, une approbation valable n'est jamais
+  // jetee pour un simple delai d'attente depasse.
+  // Premium 264 : lectures ciblees de la session
+  // (statut, approbation, empreinte), jamais le
+  // noeud entier. Sondage toutes les 3 s.
+  Promise.all([
+    dbRequest("GET", "groups/gpsqr-" + id + "/status", null),
+    dbRequest("GET", "groups/gpsqr-" + id + "/approvedAt", null),
+    dbRequest("GET", "groups/gpsqr-" + id + "/approverUid", null),
+    dbRequest("GET", "groups/gpsqr-" + id + "/secretHash", null)
+  ]).then(function (parts) {
+      var data = {
+        status: parts[0], approvedAt: parts[1],
+        approverUid: parts[2], secretHash: parts[3]
+      };
       if (qrOpened || qrSessionId !== id) return;
-      if (Date.now() - qrCreatedAt > 5 * 60 * 1000) return;
       if (!data) return;
       var approvedAt = Number(data.approvedAt);
       if (data.status === "approved" &&
-          data.premium === true && data.leader === true && typeof data.leaderProof === "string" && data.leaderProof.length === 64 &&
-          data.secret === secret &&
+          (typeof data.approverUid === "string" || typeof data.leaderUid === "string") &&
+          data.secretHash === secretHash252 &&
           approvedAt &&
-          Date.now() - approvedAt < 5 * 60 * 1000) {
+          Date.now() - approvedAt < 2 * 60 * 60 * 1000) {
         openCreator();
+      } else if (data.status !== "approved" &&
+          Date.now() - qrCreatedAt > 5 * 60 * 1000) {
+        // Attente depassee sans approbation : nouveau QR.
+        setStatus(t("denied"), true);
+        startQrSession();
       } else if (data.status === "approved") {
         // Approuvee mais pas pour ce QR (secret ou delai) :
         // session fermee, nouveau QR, rien d'ouvert.
@@ -649,28 +731,66 @@ function startQrSession() {
   qrStarting = true;
   stopQrPolling();
   deleteQrSession(false);
-  qrSessionId = newCode(24);
-  qrSecret = newCode(32);
+  qrSessionId = "";
+  qrSecret = "";
+  qrSecretHash252 = "";
   qrCreatedAt = Date.now();
-  var id = qrSessionId;
   var box = document.getElementById("qrBox");
   box.innerHTML = "";
-  var payload = "MDSGPS1:" + qrSessionId + ":" + qrSecret;
-  new QRCode(box, {
-    text: payload, width: 260, height: 260,
-    correctLevel: QRCode.CorrectLevel.M
-  });
-  // Sondage demarre tout de suite : meme si la creation
-  // echoue, l'expiration a 5 minutes relancera un QR
-  // au lieu de laisser un QR mort affiche pour toujours.
-  qrTimer = setInterval(pollQrSession, 2000);
-  dbRequest("PUT", "groups/gpsqr-" + id, {
-      createdAt: qrCreatedAt, status: "waiting"
-    })
-    .catch(function () {
-      if (qrSessionId === id) setStatus(t("error"), true);
-    })
-    .then(function () { qrStarting = false; });
+  // Premium 275 : session creee par le serveur,
+  // bornee anti-abus (creations par heure, sessions
+  // actives du meme PC). Le navigateur ne choisit
+  // plus ni la session ni le secret et n'ecrit plus
+  // la session lui-meme ; le secret recu sert
+  // seulement a afficher le QR, son empreinte seule
+  // est stockee cote serveur.
+  ensureToken().then(function (tk) {
+    return appCheckHeaders279(tk);
+  }).then(function (h279) {
+    return fetch("https://europe-west1-" +
+        "moto-dash-service.cloudfunctions.net/" +
+        "createQrSession275", {
+        method: "POST",
+        headers: h279,
+        body: JSON.stringify({ data: {} })
+      });
+  }).then(function (r) {
+    return r.json().then(function (json) {
+      if (!r.ok || !json.result ||
+          !json.result.sessionId ||
+          !json.result.secret) {
+        throw new Error(
+          (json.error && json.error.message) || "qr");
+      }
+      return json.result;
+    });
+  }).then(function (session275) {
+    if (qrOpened) return;
+    qrSessionId = session275.sessionId;
+    qrSecret = session275.secret;
+    qrSecretHash252 = session275.secretHash || "";
+    qrCreatedAt = Number(session275.createdAt) ||
+      Date.now();
+    var payload = "MDSGPS1:" + qrSessionId + ":" +
+      qrSecret;
+    new QRCode(box, {
+      text: payload, width: 260, height: 260,
+      correctLevel: QRCode.CorrectLevel.M
+    });
+    setStatus("", false);
+    qrTimer = setInterval(pollQrSession, 3000);
+  }).catch(function () {
+    // Refus borne ou reseau : message affiche, nouvel
+    // essai espace d'une minute, jamais en rafale.
+    setStatus(t("error"), true);
+    if (!qrOpened) {
+      setTimeout(function () {
+        if (!qrOpened && !qrSessionId) {
+          startQrSession();
+        }
+      }, 60000);
+    }
+  }).then(function () { qrStarting = false; });
 }
 document.getElementById("loginBtn")
   .addEventListener("click", function () {
@@ -680,10 +800,10 @@ document.getElementById("loginBtn")
 // Fermeture de la page : session effacee en keepalive,
 // aucune session orpheline en attente sur le serveur.
 window.addEventListener("pagehide", function () {
-  if (!qrOpened) deleteQrSession(true);
+  deleteQrSession(true);
 });
 window.addEventListener("beforeunload", function () {
-  if (!qrOpened) deleteQrSession(true);
+  deleteQrSession(true);
 });
 
 applyTexts();
