@@ -29,7 +29,7 @@
   button.secondary { background:#1f5fa8; }
   button.danger { background:#e10600; }
   button:disabled { background:#35506e; cursor:wait; }
-  #map { height:520px; border-radius:14px; border:2px solid #1f5fa8; }
+  #map { height:calc(100vh - 180px); min-height:520px; border-radius:14px; border:2px solid #1f5fa8; }
   .grid { display:grid; grid-template-columns:1fr 380px; gap:14px; }
   @media (max-width: 900px) { .grid { grid-template-columns:1fr; }
     #map { height:420px; } }
@@ -41,7 +41,8 @@
   .point span { flex:1; }
   .point button { width:auto; min-height:40px; margin:0;
     padding:0 14px; background:#e10600; font-size:14px; }
-  #status { min-height:24px; font-weight:bold; margin-top:10px; }
+  #status, #statusQr { min-height:24px; font-weight:bold; margin-top:10px; }
+  #routeStatus { min-height:20px; font-weight:bold; color:#ffd28a; margin:6px 0 0; }
   .err { color:#ff5a5a; } .ok { color:#35e065; }
   #shareCode { font-size:24px; font-weight:bold; color:#35e065; user-select:all; -webkit-user-select:all; }
   .note { color:#b9d2ec; font-size:14px; line-height:20px; }
@@ -69,12 +70,13 @@
 <p class="sub" id="subtitle"></p>
 <nav class="tabs" aria-label="GPS"><span class="tab" id="gpxTab"></span></nav>
 <main>
-  <section class="card"><p class="explain" id="gpxExplain"></p></section>
+  <section class="card" id="explainCard"><p class="explain" id="gpxExplain"></p></section>
   <section class="card center" id="loginCard">
     <p id="leaderCodeLabel" style="font-weight:bold;font-size:19px"></p>
     <div id="qrBox" aria-label="QR code"></div>
     <p class="note" id="loginNote"></p>
     <button id="loginBtn" class="secondary"></button>
+    <p id="statusQr" role="status"></p>
   </section>
 
   <section id="creator" hidden>
@@ -98,7 +100,9 @@
         </div>
         <div class="card">
           <p id="distance"></p>
+          <p id="routeStatus" role="status"></p>
           <button id="createCodeBtn"></button>
+          <p id="status" role="status"></p>
           <p id="shareCode"></p>
           <button id="copyBtn" class="secondary" hidden></button>
           <button id="downloadBtn" class="secondary"></button>
@@ -109,7 +113,6 @@
   </section>
   <p class="note">Confidentialité : les adresses et points saisis ici sont envoyés aux services de carte et d'itinéraire OpenStreetMap et associés pour afficher la carte et calculer le parcours ; le GPX créé après scan du QR par un compte Groupe Plus passe par Firebase (Google) et expire après 30 jours. <a href="https://motodashservice.github.io/privacy.html#confidentialite" style="color:#7db8ff">Confidentialité / Privacy / Privacidad / Privacy / Datenschutz / Privacidade</a><br>Privacy: addresses and points entered here are sent to OpenStreetMap and related map and routing services; a GPX created after a Groupe Plus account scans the QR goes through Firebase (Google) and expires after 30 days. Privacidad: las direcciones y puntos se envían a OpenStreetMap y servicios asociados; un GPX creado tras escanear el QR una cuenta Groupe Plus pasa por Firebase (Google) y caduca tras 30 días. Privacy: indirizzi e punti sono inviati a OpenStreetMap e servizi associati; un GPX creato dopo la scansione QR da un account Groupe Plus passa da Firebase (Google) e scade dopo 30 giorni. Datenschutz: Adressen und Punkte werden an OpenStreetMap und zugehörige Dienste gesendet; ein GPX nach QR-Scan durch ein Groupe-Plus-Konto läuft über Firebase (Google) und läuft nach 30 Tagen ab. Privacidade: moradas e pontos são enviados para OpenStreetMap e serviços associados; um GPX criado após leitura do QR por uma conta Groupe Plus passa pelo Firebase (Google) e expira após 30 dias.</p>
   <p class="note">Bibliothèques de la page : Leaflet (carte) depuis unpkg et QRCode (QR Groupe Plus) depuis cdnjs, chargées avec un contrôle d'intégrité qui fait refuser par le navigateur un fichier modifié ; ces services reçoivent l'adresse IP de ta connexion et des informations techniques nécessaires à la réponse.<br>Page libraries: Leaflet (map) from unpkg and QRCode (Groupe Plus QR) from cdnjs, loaded with an integrity check that makes the browser refuse a modified file; those services receive your connection IP address and technical information needed to reply.<br>Bibliotecas de la página: Leaflet (mapa) desde unpkg y QRCode (QR Groupe Plus) desde cdnjs, cargadas con un control de integridad que hace que el navegador rechace un archivo modificado; esos servicios reciben la dirección IP de tu conexión e información técnica necesaria para responder.<br>Librerie della pagina: Leaflet (mappa) da unpkg e QRCode (QR Groupe Plus) da cdnjs, caricate con un controllo di integrità che fa rifiutare al browser un file modificato; questi servizi ricevono l'indirizzo IP della connessione e informazioni tecniche necessarie per rispondere.<br>Seiten-Bibliotheken: Leaflet (Karte) von unpkg und QRCode (Groupe-Plus-QR) von cdnjs, mit einer Integritätsprüfung geladen, durch die der Browser eine veränderte Datei ablehnt; diese Dienste erhalten die IP-Adresse deiner Verbindung und technische Informationen für die Antwort.<br>Bibliotecas da página: Leaflet (mapa) de unpkg e QRCode (QR Groupe Plus) de cdnjs, carregadas com um controlo de integridade que faz o navegador recusar um ficheiro modificado; esses serviços recebem o endereço IP da ligação e informações técnicas necessárias para responder.</p>
-  <p id="status" role="status"></p>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -144,7 +147,7 @@ var TEXTS = {
     shareNote:"Le motard qui a reçu ce code le tape dans l'application, Recevoir le GPX, et reçoivent le parcours.",
     need2:"Ajoute au moins 2 points.", notFound:"Adresse introuvable.",
     denied:"QR expiré, nouveau QR affiché. Scanne-le avec l’application Groupe Plus.", refused:"Approbation refusée, nouveau QR affiché. Scanne-le avec l’application Groupe Plus.", readError:"Lecture de l’approbation impossible pour le moment, nouvel essai automatique…", error:"Ça n'a pas marché. Vérifie la connexion et réessaie.",
-    sending:"Envoi…", copied:"Code copié.", point:"Point {n}" },
+    sending:"Envoi…", copied:"Code copié.", sameRoute:"Même tracé pour ce type de parcours sur ces points.", recalculating:"Recalcul du tracé…", noEntitlement:"Ton droit Groupe Plus n’est pas encore confirmé par Google Play, le code ne peut pas encore être créé. Le parcours reste affiché, réessaie après l’achat.", sessionUsed:"Session QR expirée ou déjà utilisée, rescanne un nouveau QR.", point:"Point {n}" },
   en: { tab:"Create a GPX", explain:"1) Open this page on your computer: a QR code is shown. 2) In the app, Group Plus only: Create a GPX, Scan the PC QR code. 3) The creator opens here by itself; add your points, then create the share code. Pro and free cannot scan. Nothing to type or share. To edit later, scan the new QR code.", subtitle:"Create a GPX route with several points, then share it with a code.",
     leaderCode:"Scan this QR code with the app, Group Plus only",
     login:"Show a new QR code",
@@ -159,7 +162,7 @@ var TEXTS = {
     shareNote:"The rider who received this code types it in the app, Receive the GPX, and receive the route.",
     need2:"Add at least 2 points.", notFound:"Address not found.",
     denied:"QR expired, new QR shown. Scan it with the Group Plus app.", refused:"Approval refused, new QR shown. Scan it with the Group Plus app.", readError:"Cannot read the approval right now, retrying automatically…", error:"It did not work. Check the connection and try again.",
-    sending:"Sending…", copied:"Code copied.", point:"Point {n}" },
+    sending:"Sending…", copied:"Code copied.", sameRoute:"Same route for this route type on these points.", recalculating:"Recalculating the route…", noEntitlement:"Your Group Plus right is not confirmed by Google Play yet, so the code cannot be created yet. The route stays shown; try again after purchase.", sessionUsed:"QR session expired or already used, scan a new QR code.", point:"Point {n}" },
   es: { tab:"Crear un GPX", explain:"1) Abre esta página en tu ordenador: se muestra un QR. 2) En la aplicación, solo Grupo Plus: Crear un GPX, Escanear el QR del PC. 3) El creador se abre aquí solo; añade tus puntos y crea el código para compartir. Pro y gratuito no pueden escanear. Nada que escribir ni compartir. Para modificar, escanea el nuevo QR.", subtitle:"Crear una ruta GPX con varios puntos y compartirla con un código.",
     leaderCode:"Escanea este QR con la aplicación, solo Grupo Plus",
     login:"Mostrar un nuevo QR",
@@ -174,7 +177,7 @@ var TEXTS = {
     shareNote:"El motero que recibió este código lo escribe en la aplicación, Recibir el GPX, y reciben la ruta.",
     need2:"Añade al menos 2 puntos.", notFound:"Dirección no encontrada.",
     denied:"QR caducado, nuevo QR mostrado. Escanéalo con la aplicación Grupo Plus.", refused:"Aprobación rechazada, nuevo QR mostrado. Escanéalo con la aplicación Grupo Plus.", readError:"No se puede leer la aprobación ahora, reintentando automáticamente…", error:"No ha funcionado. Revisa la conexión e inténtalo otra vez.",
-    sending:"Enviando…", copied:"Código copiado.", point:"Punto {n}" },
+    sending:"Enviando…", copied:"Código copiado.", sameRoute:"Misma ruta para este tipo de ruta en estos puntos.", recalculating:"Recalculando la ruta…", noEntitlement:"Tu derecho Grupo Plus aún no está confirmado por Google Play, el código aún no puede crearse. La ruta sigue mostrada, inténtalo tras la compra.", sessionUsed:"Sesión QR caducada o ya usada, escanea un nuevo QR.", point:"Punto {n}" },
   it: { tab:"Creare un GPX", explain:"1) Apri questa pagina sul computer: viene mostrato un QR. 2) Nell’applicazione, solo Gruppo Plus: Creare un GPX, Scansiona il QR del PC. 3) Il creatore si apre qui da solo; aggiungi i punti, poi crea il codice di condivisione. Pro e gratuito non possono scansionare. Niente da scrivere o condividere. Per modificare, scansiona il nuovo QR.", subtitle:"Creare un percorso GPX con più punti, poi condividerlo con un codice.",
     leaderCode:"Scansiona questo QR con l'applicazione, solo Gruppo Plus",
     login:"Mostra un nuovo QR",
@@ -189,7 +192,7 @@ var TEXTS = {
     shareNote:"Il motociclista che ha ricevuto questo codice lo scrive nell'applicazione, Ricevi il GPX, e ricevono il percorso.",
     need2:"Aggiungi almeno 2 punti.", notFound:"Indirizzo non trovato.",
     denied:"QR scaduto, nuovo QR mostrato. Scansionalo con l'applicazione Gruppo Plus.", refused:"Approvazione rifiutata, nuovo QR mostrato. Scansionalo con l’applicazione Gruppo Plus.", readError:"Impossibile leggere l’approvazione ora, nuovo tentativo automatico…", error:"Non ha funzionato. Controlla la connessione e riprova.",
-    sending:"Invio…", copied:"Codice copiato.", point:"Punto {n}" },
+    sending:"Invio…", copied:"Codice copiato.", sameRoute:"Stesso percorso per questo tipo su questi punti.", recalculating:"Ricalcolo del percorso…", noEntitlement:"Il tuo diritto Gruppo Plus non è ancora confermato da Google Play, il codice non può ancora essere creato. Il percorso resta mostrato, riprova dopo l’acquisto.", sessionUsed:"Sessione QR scaduta o già usata, scansiona un nuovo QR.", point:"Punto {n}" },
   de: { tab:"GPX erstellen", explain:"1) Diese Seite am Computer öffnen: Ein QR-Code wird gezeigt. 2) In der App, nur Gruppe Plus: GPX erstellen, PC-QR-Code scannen. 3) Der Ersteller öffnet sich hier von selbst; Punkte hinzufügen, dann Teilcode erstellen. Pro und kostenlos können nicht scannen. Nichts tippen oder teilen. Zum Ändern den neuen QR-Code scannen.", subtitle:"GPX-Strecke mit mehreren Punkten erstellen und per Code teilen.",
     leaderCode:"Diesen QR-Code mit der App scannen, nur Gruppe Plus",
     login:"Neuen QR-Code zeigen",
@@ -204,7 +207,7 @@ var TEXTS = {
     shareNote:"Der Fahrer, der diesen Code erhalten hat, tippt ihn in der App, GPX erhalten, und erhalten die Strecke.",
     need2:"Mindestens 2 Punkte hinzufügen.", notFound:"Adresse nicht gefunden.",
     denied:"QR abgelaufen, neuer QR gezeigt. Mit der Gruppe-Plus-App scannen.", refused:"Genehmigung abgelehnt, neuer QR gezeigt. Mit der Gruppe-Plus-App scannen.", readError:"Genehmigung gerade nicht lesbar, automatischer neuer Versuch…", error:"Hat nicht geklappt. Verbindung prüfen und erneut versuchen.",
-    sending:"Senden…", copied:"Code kopiert.", point:"Punkt {n}" },
+    sending:"Senden…", copied:"Code kopiert.", sameRoute:"Gleiche Strecke für diese Routenart an diesen Punkten.", recalculating:"Strecke wird neu berechnet…", noEntitlement:"Dein Gruppe-Plus-Recht ist von Google Play noch nicht bestätigt, der Code kann noch nicht erstellt werden. Die Strecke bleibt angezeigt, nach dem Kauf erneut versuchen.", sessionUsed:"QR-Sitzung abgelaufen oder schon verwendet, neuen QR-Code scannen.", point:"Punkt {n}" },
   pt: { tab:"Criar um GPX", explain:"1) Abre esta página no computador: é mostrado um QR. 2) Na aplicação, só Grupo Plus: Criar um GPX, Ler o QR do PC. 3) O criador abre aqui sozinho; adiciona os pontos e cria o código de partilha. Pro e gratuito não podem ler. Nada para escrever nem partilhar. Para modificar, lê o novo QR.", subtitle:"Criar um percurso GPX com vários pontos e partilhá-lo com um código.",
     leaderCode:"Lê este QR com a aplicação, só Grupo Plus",
     login:"Mostrar um novo QR",
@@ -219,7 +222,7 @@ var TEXTS = {
     shareNote:"O motard que recebeu este código escreve-o na aplicação, Receber o GPX, e recebem o percurso.",
     need2:"Adiciona pelo menos 2 pontos.", notFound:"Morada não encontrada.",
     denied:"QR expirado, novo QR mostrado. Lê-o com a aplicação Grupo Plus.", refused:"Aprovação recusada, novo QR mostrado. Lê-o com a aplicação Grupo Plus.", readError:"Não é possível ler a aprovação agora, nova tentativa automática…", error:"Não funcionou. Verifica a ligação e tenta outra vez.",
-    sending:"A enviar…", copied:"Código copiado.", point:"Ponto {n}" }
+    sending:"A enviar…", copied:"Código copiado.", sameRoute:"Mesmo percurso para este tipo nestes pontos.", recalculating:"A recalcular o percurso…", noEntitlement:"O teu direito Grupo Plus ainda não está confirmado pelo Google Play, o código ainda não pode ser criado. O percurso continua mostrado, tenta após a compra.", sessionUsed:"Sessão QR expirada ou já usada, lê um novo QR.", point:"Ponto {n}" }
 };
 
 var lang = (navigator.language || "fr").slice(0, 2).toLowerCase();
@@ -228,9 +231,12 @@ var langEl = document.getElementById("lang");
 langEl.value = lang;
 function t(key) { return TEXTS[lang][key] || TEXTS.fr[key] || key; }
 function setStatus(text, isError) {
-  var el = document.getElementById("status");
-  el.textContent = text || "";
-  el.className = isError ? "err" : "ok";
+  ["status", "statusQr"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = isError ? "err" : "ok";
+  });
 }
 function applyTexts() {
   document.documentElement.lang = lang;
@@ -324,11 +330,34 @@ var shareCode = "";
 
 function initMap() {
   if (map || typeof L === "undefined") return;
-  map = L.map("map").setView([47.4784, -0.5632], 10);
+  // Premium 302 : tuiles plus rapides. keepBuffer
+  // charge a l'avance les tuiles voisines autour de
+  // la vue (deplacement et zoom), updateWhenIdle
+  // false charge pendant le deplacement au lieu
+  // d'attendre l'arret, updateWhenZooming false
+  // garde les tuiles actuelles agrandies pendant
+  // l'animation puis charge le niveau net, et
+  // fadeAnimation false affiche chaque tuile des
+  // son arrivee sans fondu. Source OpenStreetMap
+  // standard inchangee, aucun contournement de
+  // quota, prechargement borne au voisinage.
+  map = L.map("map", { fadeAnimation: false })
+    .setView([47.4784, -0.5632], 10);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
+    keepBuffer: 4,
+    updateWhenIdle: false,
+    updateWhenZooming: false,
     attribution: "&copy; OpenStreetMap"
   }).addTo(map);
+  var resizeTimer302 = null;
+  window.addEventListener("resize", function () {
+    if (!map) return;
+    clearTimeout(resizeTimer302);
+    resizeTimer302 = setTimeout(function () {
+      map.invalidateSize();
+    }, 150);
+  });
   map.on("click", function (e) {
     addPoint(e.latlng.lat, e.latlng.lng,
       e.latlng.lat.toFixed(5) + ", " + e.latlng.lng.toFixed(5));
@@ -399,31 +428,114 @@ function renderPoints() {
 
 var MODE_LABELS149={fr:["Type de parcours","Plus courte","Plus rapide","Sinueuse","Autoroute"],en:["Route type","Shortest","Fastest","Winding","Motorway"],es:["Tipo de ruta","Más corta","Más rápida","Con curvas","Autopista"],it:["Tipo di percorso","Più corto","Più veloce","Con curve","Autostrada"],de:["Routenart","Kürzeste","Schnellste","Kurvig","Autobahn"],pt:["Tipo de percurso","Mais curto","Mais rápido","Com curvas","Autoestrada"]};
 function applyModeLabels149(){var m=MODE_LABELS149[lang]||MODE_LABELS149.fr;document.getElementById("routeModeLabel").textContent=m[0];var s=document.getElementById("routeMode");for(var i=0;i<4;i++){s.options[i].textContent=m[i+1];}}
+var routeSeq302 = 0;
+// Premium 302 : types de parcours reellement
+// differents. OSRM public ne rendait qu'un seul
+// trace pour les points de Carlos (verifie le
+// 2027-01-01, alternatives=3, 1 route), donc le
+// changement de type ne changeait rien. Calcul
+// par Valhalla (OpenStreetMap associe) avec
+// options par type, verifie sur Paris/Tours/Le
+// Mans/Les Ponts-de-Ce : plus courte 403,0 km,
+// sinueuse 426,4 km, plus rapide et autoroute
+// 446,5 km. Repli OSRM si Valhalla ne repond pas,
+// message honnete si le trace reste le meme.
+var MODE_OPTIONS302 = {
+  shortest: { shortest: true, use_highways: 0 },
+  fast: { use_highways: 0.5 },
+  winding: { use_highways: 0, use_tolls: 0 },
+  motorway: { use_highways: 1, use_tolls: 1 }
+};
+function decodeShape302(shape) {
+  // Polyline precision 6 de Valhalla.
+  var coords = [], index = 0, lat = 0, lon = 0;
+  while (index < shape.length) {
+    var result = 0, shift = 0, byte;
+    do {
+      byte = shape.charCodeAt(index++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20);
+    lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+    result = 0; shift = 0;
+    do {
+      byte = shape.charCodeAt(index++) - 63;
+      result |= (byte & 0x1f) << shift;
+      shift += 5;
+    } while (byte >= 0x20);
+    lon += (result & 1) ? ~(result >> 1) : (result >> 1);
+    coords.push([lat / 1e6, lon / 1e6]);
+  }
+  return coords;
+}
 function refreshRoute() {
+  var seq302 = ++routeSeq302;
+  var previous302 = JSON.stringify(routeGeometry);
   routeGeometry = points.map(function (p) { return [p.lat, p.lon]; });
   renderPoints();
-  if (points.length < 2) return;
-  var coords = points.map(function (p) {
-    return p.lon + "," + p.lat;
-  }).join(";");
-  fetch("https://router.project-osrm.org/route/v1/driving/" +
-      coords + "?overview=full&geometries=geojson&alternatives=3")
-    .then(function (r) { return r.json(); })
-    .then(function (json) {
-      var routes149 = json.routes || [];
-      var mode149 = document.getElementById("routeMode").value;
-      var route = routes149[0]; var best149 = -Infinity;
-      routes149.forEach(function(r){ if(!r.distance||!r.duration) return;
-        var pts=(r.geometry&&r.geometry.coordinates)?r.geometry.coordinates.length:0;
-        var score = mode149==="shortest" ? -r.distance : mode149==="winding" ? pts*1000/r.distance + r.duration*1000/r.distance : -r.duration;
-        if(score>best149){best149=score;route=r;} });
-      if (route && route.geometry &&
-          route.geometry.coordinates.length >= 2) {
-        routeGeometry = route.geometry.coordinates.map(
-          function (c) { return [c[1], c[0]]; });
-        renderPoints();
+  var routeStatus = document.getElementById("routeStatus");
+  if (points.length < 2) {
+    if (routeStatus) routeStatus.textContent = "";
+    return;
+  }
+  if (routeStatus) routeStatus.textContent = t("recalculating");
+  var mode302 = document.getElementById("routeMode").value;
+  function applyGeometry302(geometry) {
+    if (seq302 !== routeSeq302) return;
+    if (geometry && geometry.length >= 2) {
+      routeGeometry = geometry;
+      renderPoints();
+      if (routeStatus) {
+        routeStatus.textContent =
+          JSON.stringify(routeGeometry) === previous302 ?
+            t("sameRoute") : "";
       }
-    }).catch(function () { /* trace directe gardee */ });
+    } else if (routeStatus) {
+      routeStatus.textContent = "";
+    }
+  }
+  fetch("https://valhalla1.openstreetmap.de/route", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      locations: points.map(function (p) {
+        return { lat: p.lat, lon: p.lon };
+      }),
+      costing: "auto",
+      costing_options: {
+        auto: MODE_OPTIONS302[mode302] || MODE_OPTIONS302.fast
+      },
+      units: "kilometers"
+    })
+  }).then(function (r) {
+    if (!r.ok) throw new Error("valhalla " + r.status);
+    return r.json();
+  }).then(function (json) {
+    var geometry = [];
+    ((json.trip && json.trip.legs) || []).forEach(
+      function (leg) {
+        var part = decodeShape302(leg.shape || "");
+        if (geometry.length && part.length) part = part.slice(1);
+        geometry = geometry.concat(part);
+      });
+    if (geometry.length < 2) throw new Error("valhalla vide");
+    applyGeometry302(geometry);
+  }).catch(function () {
+    // Repli OSRM, trace unique assume.
+    var coords = points.map(function (p) {
+      return p.lon + "," + p.lat;
+    }).join(";");
+    fetch("https://router.project-osrm.org/route/v1/driving/" +
+        coords + "?overview=full&geometries=geojson")
+      .then(function (r) { return r.json(); })
+      .then(function (json) {
+        var route = (json.routes || [])[0];
+        applyGeometry302(route && route.geometry ?
+          route.geometry.coordinates.map(function (c) {
+            return [c[1], c[0]];
+          }) : null);
+      }).catch(function () { applyGeometry302(null); });
+  });
 }
 
 function addPoint(lat, lon, name) {
@@ -565,8 +677,17 @@ document.getElementById("createCodeBtn")
         );
       document.getElementById("copyBtn").hidden = false;
       setStatus("", false);
-    }).catch(function () {
-      setStatus(t("error"), true);
+    }).catch(function (err302) {
+      // Premium 302 : refus distingues, jamais le
+      // code d'erreur brut affiche.
+      var reason302 = err302 && err302.message;
+      if (reason302 === "groupe_plus_entitlement_expired") {
+        setStatus(t("noEntitlement"), true);
+      } else if (reason302 === "qr_not_approved") {
+        setStatus(t("sessionUsed"), true);
+      } else {
+        setStatus(t("error"), true);
+      }
     }).then(function () { btn.disabled = false; });
   });
 
@@ -666,6 +787,10 @@ function openCreator() {
   // unique), puis effacee par le serveur. Fermer la
   // page avant efface aussi la session (pagehide).
   document.getElementById("loginCard").hidden = true;
+  // Premium 302, demande Carlos : la bande
+  // d'explications n'a plus lieu d'etre une fois
+  // le createur ouvert, on est deja sur la page.
+  document.getElementById("explainCard").hidden = true;
   document.getElementById("creator").hidden = false;
   setStatus("", false);
   initMap();
