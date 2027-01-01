@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moto Dash Service — dein Motorrad, dein Komplize</title>
+<meta name="description" content="Moto Dash Service, dein Motorrad, dein Komplize: GPS-Tacho mit deiner echten Geschwindigkeit, Navigation, Radio, Wartung, Tankstellen, Gruppe und Road Trip, in einer einzigen Android-App.">
+<link rel="alternate" hreflang="fr" href="index.html"><link rel="alternate" hreflang="en" href="en.html"><link rel="alternate" hreflang="es" href="es.html"><link rel="alternate" hreflang="it" href="it.html"><link rel="alternate" hreflang="de" href="de.html"><link rel="alternate" hreflang="pt" href="pt.html"><link rel="alternate" hreflang="x-default" href="index.html">
+<style>
+:root{--bg:#04101f;--panel:#0a2242;--panel2:#0d2c55;--orange:#ff7a00;--text:#fff;--muted:#c7d6ea;--line:#1d4d84}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#061a33,#04101f 40%);color:var(--text);line-height:1.55}
+a{color:#ffb066}img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;background:rgba(4,16,31,.94);border-bottom:1px solid var(--line);z-index:10}
+.nav{display:flex;align-items:center;gap:14px;padding:10px 0;flex-wrap:wrap}
+.nav img{width:46px;height:43px;object-fit:contain}
+.brand{font-weight:800;font-size:1.15rem;margin-right:auto}.brand span{color:var(--orange)}
+.nav a{color:var(--text);text-decoration:none;font-weight:600;padding:8px 10px;border:1px solid transparent;border-radius:10px}
+.nav a:hover{border-color:var(--orange)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center;padding:56px 0 40px}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;margin:.2em 0}
+.hero h1 span{color:var(--orange)}
+.slogan{font-size:clamp(1.15rem,2.6vw,1.5rem);color:var(--muted);font-weight:700}
+.hero p{color:var(--muted);font-size:1.08rem}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.badges span{border:1px solid var(--orange);background:var(--panel);border-radius:999px;padding:7px 14px;font-weight:700}
+.phone{border:2px solid var(--orange);border-radius:26px;overflow:hidden;background:var(--panel);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.phone img{width:100%}
+section{padding:42px 0}
+h2{font-size:clamp(1.6rem,3.6vw,2.3rem);margin:0 0 8px}h2 span{color:var(--orange)}
+.lead{color:var(--muted);max-width:760px;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.card h3{margin:0 0 8px;font-size:1.2rem}.card p{margin:0;color:var(--muted)}
+.card .tag{display:inline-block;color:var(--orange);font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
+.split.reverse>.txt{order:2}
+.wide{border:2px solid var(--orange);border-radius:22px;overflow:hidden}
+.versions{display:grid;gap:16px}
+.version{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+.version h3{margin:0 0 10px;font-size:1.45rem}.version h3 span{color:var(--orange)}
+.version ul{margin:0;padding-left:20px;color:var(--muted);columns:2;column-gap:36px}
+.version li{margin:4px 0;break-inside:avoid}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+figure{margin:0}figcaption{color:var(--muted);text-align:center;padding:10px 4px;font-weight:600}
+.support{background:var(--panel2);border:1px solid var(--orange);border-radius:22px;padding:28px;text-align:center}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted)}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+footer nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:820px){.hero,.split{grid-template-columns:1fr}.split.reverse>.txt{order:0}.version ul{columns:1}.nav a{padding:6px 6px;font-size:.95rem}}
+.langs{display:flex;gap:6px;flex-wrap:wrap}.langs a{padding:6px 8px;font-size:.92rem}.langs a[aria-current]{border-color:var(--orange);color:#ffb066}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<img src="images-de/logo.png" alt="Logo Moto Dash Service">
+<div class="brand">Moto Dash <span>Service</span></div>
+<a href="#console">Console</a><a href="#gps">GPS</a><a href="#options">Optionen</a><a href="#versions">Versionen</a><a href="#support">Support</a>
+<nav class="langs" aria-label="Languages"><a href="index.html" hreflang="fr">Français</a><a href="en.html" hreflang="en">English</a><a href="es.html" hreflang="es">Español</a><a href="it.html" hreflang="it">Italiano</a><a href="de.html" hreflang="de" aria-current="page">Deutsch</a><a href="pt.html" hreflang="pt">Português</a></nav>
+</div></header>
+<main class="wrap">
+<div class="hero">
+<div>
+<div class="slogan">Moto Dash Service, dein Motorrad, dein Komplize</div>
+<h1>Deine <span>echte</span> Geschwindigkeit, deine Strecke, deine Gruppe, dein Motorrad gut betreut.</h1>
+<p>Der Originaltacho des Motorrads zeigt nicht die echte Geschwindigkeit. Moto Dash Service zeigt die genaue GPS-Geschwindigkeit und vereint Navigation, Radio, Wartung, Tankstellen, Gruppe und Road Trip in einer einzigen Android-App, auf einen Blick lesbar.</p>
+<div class="badges"><span>GPS-Konsole</span><span>Navigation</span><span>Radio</span><span>Gruppe bis 10 Fahrer</span><span>6 Sprachen</span></div>
+</div>
+<div class="phone"><img src="images-de/console-portrait.jpg" alt="Moto Dash Service Konsole im Hochformat: GPS-Geschwindigkeit, Tempolimit, Tankanzeige und Warnleuchten" width="700" height="1557"></div>
+</div>
+<section id="console">
+<h2>Die Konsole, <span>alles im Blick</span></h2>
+<p class="lead">Genaue GPS-Geschwindigkeit in großen Ziffern, Tempolimit, Ort, Wetter, Tankanzeige und Reichweite, Warnleuchten Kette, Reifen, Reserve und Wartung, Strecke, Fahrzeit, Schnitt und Höchstgeschwindigkeit. Im Hochformat und im Querformat.</p>
+<div class="wide"><img src="images-de/console-paysage.jpg" alt="Moto Dash Service Konsole im Querformat" width="1200" height="540" loading="lazy"></div>
+</section>
+<section id="gps">
+<div class="split">
+<div class="txt">
+<h2>Das GPS, <span>klare Navigation</span></h2>
+<p class="lead">Karte im Vollbild, gut sichtbare Streckenlinie, Manöverangabe und Entfernung, Geschwindigkeit und Tempolimit, Reststrecke und Ankunftszeit. Kürzeste, schnellste, kurvige oder Autobahnstrecke, Neuberechnung bei echter Abweichung, Navigationsstimme und zurück zur Konsole ohne die Strecke zu verlieren.</p>
+</div>
+<div class="wide"><img src="images-de/gps.jpg" alt="GPS-Navigation im Vollbild mit Streckenlinie und Manöverangabe" width="1200" height="540" loading="lazy"></div>
+</div>
+</section>
+<section id="options">
+<h2>Alle Optionen, <span>an einem Ort</span></h2>
+<p class="lead">Ein klares Menü, eine Option pro Karte, jede Funktion an ihrem Platz.</p>
+<div class="grid"><article class="card"><span class="tag">Konsole</span><h3>GPS-Tacho</h3><p>Echte Geschwindigkeit, Geschwindigkeitsbalken, Uhrzeit, GPS-Genauigkeit, Trip, Pausenempfehlung und empfohlener Gang.</p></article><article class="card"><span class="tag">Sicherheit</span><h3>Erste Hilfe</h3><p>Notrufnummern nach Land, 112 immer vorhanden, Position und ein vollständiger Satz für die Rettungskräfte.</p></article><article class="card"><span class="tag">Straße</span><h3>Radio</h3><p>Sender aus sieben Ländern, Favoriten, Wiedergabe und Pause, Lautstärke, zurück zur Konsole ohne den Blick von der Straße zu nehmen.</p></article><article class="card"><span class="tag">Straße</span><h3>Tankstellen und Regen</h3><p>Offizielle Kraftstoffpreise um dich herum, Route zur Tankstelle, Regen und Wetterwarnungen auf deiner Strecke.</p></article><article class="card"><span class="tag">Motorrad</span><h3>Garage und Wartung</h3><p>Service, Kette, Reifen, Hauptuntersuchung, Heft, Rechnungen und nächste Termine, mit Erinnerungen.</p></article><article class="card"><span class="tag">Motorrad</span><h3>Ausgaben und Kraftstoff</h3><p>Ausgaben und Tankfüllungen verfolgen, Verbrauch, Heft als PDF exportieren.</p></article><article class="card"><span class="tag">Motorrad</span><h3>KI-Handbuch</h3><p>Du importierst das Handbuch deines Motorrads, die App antwortet mit der genauen Textstelle und der Quellseite.</p></article><article class="card"><span class="tag">Persönlich</span><h3>Kontakte und Versicherung</h3><p>Kontakte und Motorradversicherung nur auf deinem Telefon, verschlüsselt, nie auf einem Server.</p></article><article class="card"><span class="tag">Gruppe</span><h3>Gruppe und Konvoi</h3><p>Bis zu 10 Fahrer, Positionen und Abstände zwischen den Fahrern, Warnung wenn ein Fahrer abreißt, Gruppenstimme.</p></article><article class="card"><span class="tag">Gruppe</span><h3>GPX und Road Trip</h3><p>GPX erstellen, importieren und teilen, Road Trip vorbereiten, Strecke am PC erstellen und mit dem Telefon scannen.</p></article><article class="card"><span class="tag">Gruppe</span><h3>Fotos, Veranstaltungen, Familie</h3><p>Fotos in der Gruppe behalten, Veranstaltungen per Code, Familien-Tracking per teilbarem Code, Online-Sicherung per Code.</p></article><article class="card"><span class="tag">Reise</span><h3>International</h3><p>Auslandsfahrt vorbereiten, einschließlich der Europäischen Krankenversicherungskarte für Einwohner in Frankreich.</p></article></div>
+</section>
+<section>
+<div class="split">
+<div class="phone"><img src="images-de/radio.jpg" alt="Moto Dash Service Radio, sieben Länder und Sender" width="700" height="1557" loading="lazy"></div>
+<div class="txt">
+<h2>Radio <span>unterwegs</span></h2>
+<p class="lead">Frankreich, Belgien, Spanien, Italien, Deutschland, Portugal und Vereinigtes Königreich: alle sieben Länder ganz und sichtbar, die Sender, deine Favoriten, und die Wiedergabe, die während der GPS-Stimme leiser wird.</p>
+</div>
+</div>
+</section>
+<section>
+<div class="split reverse">
+<div class="phone"><img src="images-de/groupe-plus.jpg" alt="Moto Dash Service Gruppenmodus" width="700" height="1557" loading="lazy"></div>
+<div class="txt">
+<h2>Gemeinsam <span>fahren</span></h2>
+<p class="lead">Der Chef erstellt die Gruppe, die Fahrer treten mit einem Code bei, jeder sieht die Abstände, und die Gruppe bleibt zusammen: geteilte Strecke, Treffpunkt, Gruppenfotos und meine permanente Gruppe, um mit einem Tippen wieder loszufahren.</p>
+</div>
+</div>
+</section>
+<section>
+<h2>In Bildern</h2>
+<p class="lead">Das Menü, die Wartung, die Tankstellen und die Gruppenoptionen, genau wie in der App.</p>
+<div class="gallery"><figure><div class="phone"><img src="images-de/menu.jpg" alt="Moto Dash Service Hauptmenü" width="700" height="1557" loading="lazy"></div><figcaption>Hauptmenü</figcaption></figure><figure><div class="phone"><img src="images-de/entretien.jpg" alt="Wartung: Service, Kette, Reifen, Heft und Rechnungen" width="700" height="1557" loading="lazy"></div><figcaption>Wartung</figcaption></figure><figure><div class="phone"><img src="images-de/stations.jpg" alt="Tankstellen mit offiziellen Kraftstoffpreisen" width="700" height="1557" loading="lazy"></div><figcaption>Tankstellen</figcaption></figure><figure><div class="phone"><img src="images-de/groupe-options.jpg" alt="Gruppenoptionen: GPX, Veranstaltungen, Familien-Tracking, Fotos" width="700" height="1557" loading="lazy"></div><figcaption>Gruppenoptionen</figcaption></figure></div>
+</section>
+<section id="versions">
+<h2>Die Versionen</h2>
+<p class="lead">Drei Versionen, jede mit ihren Optionen. Groupe Plus umfasst den Pro-Zugang während des Abonnements.</p>
+<div class="versions">
+<article class="version"><h3>Version <span>Kostenlos</span></h3><ul><li>Konsole genaue GPS-Geschwindigkeit</li><li>Geschwindigkeitsbalken, Uhrzeit und GPS-Genauigkeit</li><li>Trip</li><li>Erste Hilfe nach Land und 112</li><li>Einstellungen und Konsolenthemen</li><li>Hilfe, Legende, Versionen und Support</li></ul></article>
+<article class="version"><h3>Version <span>Pro</span></h3><ul><li>Alles Kostenlose</li><li>Tempolimit und Ort</li><li>Wetter, Regen und Warnungen</li><li>Pause, Tankanzeige und Reichweite</li><li>Warnleuchten Kette, Reifen, Reserve, Wartung</li><li>Kleine GPS-Karte auf der Konsole</li><li>GPS-Karte Vollbild und Strecken</li><li>Radio und Tankstellen</li><li>Garage, Wartung und Termine</li><li>Ausgaben, Rechnungen und PDF-Heft</li><li>KI-Handbuch</li><li>Lokale Kontakte und Versicherung</li><li>Einer Gruppe beitreten</li><li>GPX empfangen</li></ul></article>
+<article class="version"><h3>Version <span>Groupe Plus</span></h3><ul><li>Alles Pro während des Abonnements</li><li>Gruppe bis 10 Fahrer erstellen</li><li>Geteilte Strecke</li><li>GPX erstellen und teilen</li><li>PC-QR-Code scannen</li><li>Road Trip</li><li>International</li><li>Meine permanente Gruppe</li><li>Gruppenfotos</li><li>Warnung abgehängter Fahrer</li><li>Treffpunkt des Chefs</li></ul></article>
+</div>
+</section>
+<section id="support">
+<div class="support">
+<h2>Eine Frage, ein Problem?</h2>
+<p>Schreib uns, wir antworten gern.</p>
+<p><a href="mailto:motodashservice@gmail.com">motodashservice@gmail.com</a></p>
+</div>
+</section>
+</main>
+<footer><div class="wrap">
+<div>Moto Dash Service, dein Motorrad, dein Komplize</div>
+<nav><a href="gps.html">GPX erstellen</a><a href="privacy.html">Datenschutz</a><a href="mailto:motodashservice@gmail.com">Support</a></nav>
+</div></footer>
+</body>
+</html>
